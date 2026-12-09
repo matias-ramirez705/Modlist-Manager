@@ -24,7 +24,7 @@ Caracteristicas:
   - Respaldo/restauracion de datos de traduccion
 
 Autor: Krou705
-Version: 3.0.0
+Version: 3.2.0
 """
 
 import json
@@ -346,7 +346,17 @@ def handle_api(path, method, body, ctx):
         modname = payload.get("mod_name", "")
         if not modname:
             return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "mod_name requerido"})
-        mod_dir = Path(ctx["mods_dir"]) / modname
+        # v3.1: proteccion contra path traversal (mismo patron que los manejadores
+        # de backups del plugin principal; correccion equivalente a la de 6.1.1 en
+        # /api/open_mod_folder/). Reportado por 64Saratov (subirs).
+        if "/" in modname or "\\" in modname or ".." in modname:
+            return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Nombre de carpeta invalido"})
+        mods_dir_resolved = Path(ctx["mods_dir"]).resolve()
+        mod_dir = (mods_dir_resolved / modname).resolve()
+        # Defensa en profundidad: verificar que mod_dir esta realmente dentro de mods_dir
+        # (proteccion contra symlinks o paths maliciosos).
+        if not str(mod_dir).startswith(str(mods_dir_resolved) + os.sep) and str(mod_dir) != str(mods_dir_resolved):
+            return (HTTPStatus.FORBIDDEN, {"ok": False, "error": "Ruta fuera de mods_dir"})
         if not mod_dir.exists():
             return (HTTPStatus.NOT_FOUND, {"ok": False, "error": "Carpeta no encontrada"})
         try:
@@ -528,7 +538,7 @@ def get_panel_html():
   <!-- Tab: Traducciones (Extension) -->
   <section id="tab-traduction" class="tab-panel">
     <div class="panel">
-      <h2 data-i18n="trad.title">Traducciones de mods <span style="font-size:14px;font-weight:400;color:var(--text-dim);float:right;">V2.6</span></h2>
+      <h2 data-i18n="trad.title">Traducciones de mods <span style="font-size:14px;font-weight:400;color:var(--text-dim);float:right;">V3.0</span></h2>
       <!-- Sub-tabs -->
       <div class="nem-tabs" id="trad-subtabs">
         <button class="nem-tab active" data-tsubtab="list" data-i18n="trad.subtab_list">Lista</button>
@@ -744,7 +754,7 @@ def get_js():
     """JavaScript para la extension."""
     return '''
 // ==================== Extension: Traducciones ====================
-console.log("[EXT-TRAD] Cargando extension Traducciones V2.6...");
+console.log("[EXT-TRAD] Cargando extension Traducciones V3.0...");
 window.TraductionTab={
   data:null,tradData:null,search:"",filterType:"",filterSep:"",editingMod:null,
   backupsData:null,activeSubtab:"list",

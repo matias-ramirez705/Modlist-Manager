@@ -49,10 +49,11 @@ except ImportError:
 
 # ==================== HTML embebido ====================
 HTML_CONTENT = r'''<!DOCTYPE html>
-<html lang="__LANG__">
+<html lang="__LANG__" translate="no">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
 <title>Modlist Manager</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -5989,7 +5990,21 @@ class Api:
                 import subprocess as _subprocess
                 import sys as _sys
                 modname = urllib.parse.unquote(path[len("/api/open_mod_folder/"):])
+                # v6.1.1: path traversal check (mismo patron que los backup handlers)
+                # Sin esto, un request craftado podria abrir Explorer en una carpeta
+                # arbitraria fuera de mods_dir.
+                if "/" in modname or "\\" in modname or ".." in modname or modname == "":
+                    return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "nombre de mod invalido"})
                 mod_dir = self.reader.mods_dir / modname
+                # v6.1.1: verificar que mod_dir esta realmente dentro de mods_dir
+                # (defensa en profundidad contra symlinks o paths maliciosos)
+                try:
+                    real_mod_dir = mod_dir.resolve()
+                    real_mods_dir = self.reader.mods_dir.resolve()
+                    if not str(real_mod_dir).startswith(str(real_mods_dir)):
+                        return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "carpeta fuera de mods_dir"})
+                except Exception:
+                    return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "no se pudo resolver la ruta"})
                 if not mod_dir.exists():
                     return (HTTPStatus.NOT_FOUND, {"ok": False, "error": "Carpeta no encontrada"})
                 try:
@@ -7208,6 +7223,29 @@ class Api:
         url = payload.get("url","").strip()
         if not url:
             return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Falta url"})
+        # v6.1.1: restringir scheme a http/https solamente y prohibir localhost/LAN
+        # para evitar SSRF aunque el servidor sea localhost-only.
+        try:
+            from urllib.parse import urlparse
+            parsed = urlparse(url)
+            scheme = (parsed.scheme or "").lower()
+            host = (parsed.hostname or "").lower()
+            if scheme not in ("http", "https"):
+                return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Solo se permiten URLs http/https"})
+            if not host:
+                return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "URL sin host"})
+            # Bloquear localhost, 127.x, 0.0.0.0, ::1 y redes privadas (SSRF hardening)
+            import ipaddress
+            try:
+                ip = ipaddress.ip_address(host)
+                if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+                    return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Host no permitido"})
+            except ValueError:
+                # No es una IP literal (es un hostname como loadorderlibrary.com) — OK.
+                if host in ("localhost",):
+                    return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Host no permitido"})
+        except Exception as e:
+            return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": f"URL invalida: {e}"})
         try:
             mods = self.loll.import_from_loll_url(url)
             return (HTTPStatus.OK, {"ok": True, "data": mods})
@@ -7494,7 +7532,7 @@ class ModlistManager(mobase.IPluginTool if mobase else object):
         self._extension = None
 
     def _start_heartbeat_monitor(self):
-        """Inicia un hilo que monitorea el heartbeat y apaga el servidor tras 60s sin actividad."""
+        """Inicia un hilo que monitorea el heartbeat y apaga el servidor tras 5 minutos (300s) sin actividad."""
         if self._heartbeat_monitor_thread is not None:
             return  # ya corriendo
         self._heartbeat_stop.clear()
