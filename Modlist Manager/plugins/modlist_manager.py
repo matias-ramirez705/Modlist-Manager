@@ -17,7 +17,7 @@ Enfoque:
   - Settings en MO2: puerto, auto-start, debug, rotacion diaria de logs.
 
 Autor: Krou705
-Version: 6.0.0
+Version: 7.0.0
 """
 
 import os
@@ -275,6 +275,135 @@ body {
 .stat-value.purple { color: var(--purple); }
 .stat-value.blue { color: var(--accent); }
 
+/* v6.3.0: stats mas compactos en la pestana de mods, para dejar sitio a la
+tarjeta de colores y significados (solo #stats-grid, no otras pestanas) */
+#stats-grid {
+  grid-template-columns: repeat(5, minmax(76px, 116px));
+  flex: 0 1 auto;
+}
+#stats-grid .stat-box { padding: 6px 10px; }
+#stats-grid .stat-label { margin-bottom: 1px; font-size: 10px; }
+#stats-grid .stat-value { font-size: 18px; }
+
+/* === v6.3.0: tarjeta de colores y significados === */
+.colors-card {
+  flex: 1 1 340px;
+  min-width: 300px;
+  max-width: 780px;
+  padding: 8px 10px;
+}
+.colors-card .stat-label { margin-bottom: 5px; }
+.colors-legend-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.color-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 6px;
+  cursor: pointer;
+  min-width: 0;
+  color: var(--text);
+  font-size: 11px;
+  font-family: var(--font);
+  text-align: left;
+  line-height: 1.3;
+}
+.color-cell:hover { border-color: var(--accent); }
+.color-cell .sw {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  flex: none;
+}
+.color-cell .txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.color-cell.more { justify-content: center; color: var(--accent); gap: 4px; }
+.color-cell.none { cursor: default; color: var(--text-dim); }
+
+/* === v6.3.0: tabla de colores en el modal === */
+.color-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.color-table th {
+  text-align: left;
+  color: var(--text-dim);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--card);
+}
+.color-table td { padding: 4px 8px; border-bottom: 1px solid var(--border); }
+.color-table tr.clk { cursor: pointer; }
+.color-table tr.clk:hover { background: var(--card-hover); }
+.color-table .sw {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  vertical-align: middle;
+}
+.color-table .cnt { color: var(--text-dim); white-space: nowrap; }
+.color-table .cell-btn {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 1px 5px;
+  font-size: 12px;
+  font-family: var(--font);
+}
+.color-table .cell-btn:hover { border-color: var(--border); background: var(--bg); }
+
+/* === v6.3.0: overlay de carga global === */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+.loading-overlay.hidden { display: none; }
+.loading-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 26px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+  font-size: 14px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  max-width: 420px;
+}
+.loading-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex: none;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
 /* === Controls bar === */
 .controls {
   background: var(--card);
@@ -348,6 +477,10 @@ body {
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
+  /* v6.3.2: layout fijo -> los anchos de columna se respetan al 100%
+     (con layout automatico el contenido estiraba las columnas y el
+     redimensionado manual no tenia efecto) */
+  table-layout: fixed;
 }
 .mod-table thead {
   position: sticky;
@@ -358,13 +491,13 @@ body {
   background: var(--card-hover);
   border-bottom: 2px solid var(--border-light);
   padding: 10px 12px;
-  text-align: left;
+  /* v6.3.2: titulos de columna centrados (antes solo algunas columnas) */
+  text-align: center;
   color: var(--text-dim);
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   font-weight: 600;
-  resize: horizontal;
   overflow: hidden;
   position: relative;
   min-width: 50px;
@@ -373,14 +506,20 @@ body {
   content: "";
   position: absolute;
   top: 0; right: 0; bottom: 0;
-  width: 4px;
+  width: 9px;
   cursor: col-resize;
 }
 .mod-table th:hover::after { background: var(--accent); opacity: 0.4; }
+/* v6.3.2: durante el arrastre de una columna no se selecciona texto */
+body.mlm-col-resizing { user-select: none; -webkit-user-select: none; cursor: col-resize; }
+body.mlm-col-resizing .mod-table tbody { pointer-events: none; }
 .mod-table td {
   padding: 7px 12px;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
+  /* v6.3.2: con layout fijo, las palabras largas parten en vez de
+     desbordarse sobre la columna vecina */
+  overflow-wrap: break-word;
 }
 .mod-table tbody tr:hover { background: var(--card-hover); }
 
@@ -392,6 +531,8 @@ body {
 .col-name { min-width: 200px; width: 300px; }
 .col-category { width: 140px; min-width: 80px; }
 .col-version { width: 90px; min-width: 60px; }
+/* v6.3.0: columna dedicada (pequena) para el punto de color MO2 (meta.ini) */
+.col-mo2color { width: 44px; min-width: 36px; text-align: center; }
 .col-comment { width: 200px; min-width: 100px; }
 .col-comment2 { width: 200px; min-width: 100px; }
 .col-link { width: 70px; text-align: center; min-width: 50px; }
@@ -677,6 +818,17 @@ hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
 }
 .sep-color-btn:hover { background: rgba(255,255,255,0.3); }
 
+/* Punto de color MO2 (meta.ini) en su columna dedicada de filas de mods (v6.3.0) */
+.mo2-color-dot {
+  display: inline-block;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.4);
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+td.col-mo2color { text-align: center; }
+
 .nem-image-wrap {
   background: var(--card);
   border: 1px solid var(--border);
@@ -775,15 +927,24 @@ hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
   width: 520px;
   max-width: 90vw;
   max-height: 90vh;
-  overflow: auto;
+  /* v6.3.1: columna flexible -> el header y el footer SIEMPRE quedan a la
+     vista; solo el cuerpo hace scroll. Asi los botones Guardar/Cancelar
+     nunca quedan escondidos abajo. */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   box-shadow: 0 8px 32px rgba(0,0,0,0.5);
 }
+/* v6.3.1: modal de edicion de mod mas ancho (antes 520px se quedaba corto
+   con comentario + notas + color + etiquetas) */
+#mod-modal .modal-content { width: 660px; max-width: 96vw; }
 .modal-header {
   padding: 14px 18px;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex: 0 0 auto;
 }
 .modal-header h3 { font-size: 16px; color: var(--accent); }
 .modal-close {
@@ -795,7 +956,13 @@ hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
   line-height: 1;
 }
 .modal-close:hover { color: var(--text); }
-.modal-body { padding: 18px; }
+.modal-body {
+  padding: 18px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
+}
 .form-row { margin-bottom: 14px; }
 .form-row label {
   display: block;
@@ -823,6 +990,9 @@ hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+  flex: 0 0 auto;
+  background: var(--card);
+  border-radius: 0 0 var(--radius) var(--radius);
 }
 
 /* === Scrollbar === */
@@ -830,6 +1000,36 @@ hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 5px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* === Pestana Duplicados (v6.2.0) === */
+/* Fila de la copia GANADORA (la que el juego lee): resaltado verde suave. */
+.dup-winner td { background: rgba(76, 175, 80, 0.08) !important; }
+/* Ruta relativa del archivo en monospace. */
+.dup-file {
+  font-family: Consolas, Monaco, monospace;
+  font-size: 12px;
+  word-break: break-all;
+}
+/* Badge ×N (numero de copias del archivo). */
+.dup-copies { color: var(--orange); font-weight: 600; cursor: help; }
+/* Chip con el nombre del mod. */
+.mini-mod {
+  display: inline-block; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 1px 8px; font-size: 11px; margin: 1px 2px;
+  color: var(--text-dim); max-width: 220px; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;
+}
+/* Chip de estado (Aplicada / Sombreada / Maxima). */
+.state-chip {
+  display: inline-block; border-radius: 10px; padding: 2px 9px;
+  font-size: 11px; font-weight: 600; border: 1px solid; white-space: nowrap;
+}
+/* Anchos de columna de la tabla de duplicados. */
+.col-dup-file { min-width: 260px; }
+.col-dup-prio { width: 90px; text-align: center; }
+.col-dup-size { width: 90px; text-align: right; }
+.col-dup-state { width: 110px; }
+.col-dup-open { width: 64px; text-align: center; }
 /*EXTENSION_CSS*/
 </style>
 </head>
@@ -900,6 +1100,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
   <button class="tab" data-tab="backups" data-i18n="tabs.backups">Respaldos</button>
   <button class="tab" data-tab="plugins" data-i18n="tabs.plugins">Plugins</button>
   <button class="tab" data-tab="versions" data-i18n="tabs.versions">Versiones</button>
+  <button class="tab" data-tab="duplicates" data-i18n="tabs.duplicates">Duplicados</button>
   <!--EXTENSION_TAB-->
   <button class="tab" data-tab="import_export" data-i18n="tabs.import_export">Importar / Exportar</button>
 </div>
@@ -916,6 +1117,12 @@ hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
         <div class="stat-box"><div class="stat-label" data-i18n="modlist.stat_inactive">Inactivos</div><div class="stat-value orange" id="stat-inactive">0</div></div>
         <div class="stat-box"><div class="stat-label" data-i18n="modlist.stat_missing">Eliminados</div><div class="stat-value red" id="stat-missing">0</div></div>
         <div class="stat-box"><div class="stat-label" data-i18n="modlist.stat_separators">Separadores</div><div class="stat-value purple" id="stat-separators">0</div></div>
+      </div>
+      <!-- v6.3.0: tarjeta de colores y significados (clic = editar color/significado;
+           "Ver mas" expande la tarjeta para mostrar todos los colores) -->
+      <div class="stat-box colors-card" id="colors-card" style="display:none;">
+        <div class="stat-label" data-i18n="modlist.colors_card_title">Colores y significado</div>
+        <div class="colors-legend-grid" id="colors-legend-grid"></div>
       </div>
       <div class="stats-actions">
         <div class="stats-action-col">
@@ -986,8 +1193,9 @@ hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
             <th class="col-name" data-col="name" data-i18n="modlist.col_name">Mod</th>
             <th class="col-category" data-col="category" data-i18n="modlist.col_category">Categoria</th>
             <th class="col-version" data-col="version" data-i18n="modlist.col_version">Version</th>
+            <th class="col-mo2color" data-col="mo2color" style="width:44px;text-align:center;" data-i18n="modlist.col_mo2color" data-i18n-title="modlist.col_mo2color_title" title="Color MO2">🎨</th>
             <th class="col-comment" data-col="comment" data-i18n="modlist.col_comment">Comentario</th>
-            <th class="col-comment2" data-col="comment2" data-i18n="modlist.col_comment2">Comentario 2</th>
+            <th class="col-comment2" data-col="comment2" data-i18n="modlist.col_comment2">Notas MO2</th>
             <th class="col-link" data-col="link" data-i18n="modlist.col_link">Link</th>
             <th style="width:40px;text-align:center;">📂</th>
           </tr>
@@ -1046,6 +1254,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
         <ul style="margin-left:16px;margin-top:4px;">
           <li data-i18n="backups.what_modlist">Lista de mods: prioridad, nombre, categoria, version, comentario MO2, link</li>
           <li data-i18n="backups.what_memory">Overrides: comentario 2, categoria editada, link editado, etiquetas</li>
+          <li data-i18n="backups.what_colors">Colores MO2 de los mods y sus significados</li>
           <li data-i18n="backups.what_nemesis">Nemesis/Pandora/Custom: mods activados, desactivados, manuales</li>
         </ul>
       </div>
@@ -1328,13 +1537,56 @@ hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
             <th class="col-category" data-i18n="modlist.col_category">Categoria</th>
             <th class="col-version" data-i18n="modlist.col_version">Version</th>
             <th class="col-comment" data-i18n="modlist.col_comment">Comentario</th>
-            <th class="col-comment2" data-i18n="modlist.col_comment2">Comentario 2</th>
+            <th class="col-comment2" data-i18n="modlist.col_comment2">Notas MO2</th>
             <th data-i18n="deleted.col_separator" style="min-width:140px;">Separador</th>
             <th data-i18n="deleted.col_reason">Motivo</th>
           </tr></thead>
           <tbody id="deleted-tbody"></tbody>
         </table>
       </div>
+    </div>
+  </section>
+
+  <!-- Tab: Duplicados (v6.2.0) -->
+  <!-- Archivos con la misma ruta relativa presentes en 2+ mods activos.
+       El juego SOLO lee la copia del mod con MAYOR prioridad (el mas abajo
+       en la lista de MO2); el resto quedan sombreadas. El escaneo es manual:
+       el usuario pulsa "Escanear" para generar la tabla. -->
+  <section id="tab-duplicates" class="tab-panel">
+    <div class="panel">
+      <h2 data-i18n="dup.title">Archivos duplicados</h2>
+      <p data-i18n="dup.desc">Muestra los archivos que existen en 2 o mas mods activos con la misma ruta relativa. El juego solo lee la copia del mod con MAYOR prioridad (el mas abajo en la lista de MO2); las demas quedan sombreadas y no tienen efecto. Pulsa Escanear para generar la tabla.</p>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-label" data-i18n="dup.stat_files">Archivos duplicados</div><div class="stat-value blue" id="stat-dup-files">—</div></div>
+        <div class="stat-box"><div class="stat-label" data-i18n="dup.stat_shadowed">Copias sombreadas</div><div class="stat-value orange" id="stat-dup-shadowed">—</div></div>
+        <div class="stat-box"><div class="stat-label" data-i18n="dup.stat_mods">Mods implicados</div><div class="stat-value purple" id="stat-dup-mods">—</div></div>
+      </div>
+      <div class="controls">
+        <input type="text" class="search-input" id="dup-search" data-i18n-placeholder="dup.search_placeholder" placeholder="Buscar archivo o mod...">
+        <!-- v7.0.0: filtro por extension de archivo (se llena tras un escaneo) -->
+        <select class="select" id="dup-ext" style="min-width:170px;max-width:220px;">
+          <option value="" data-i18n="dup.ext_filter">Todas las extensiones</option>
+        </select>
+        <span style="align-self:center;font-size:12px;color:var(--text-dim);" id="dup-count"></span>
+        <span style="flex:1;"></span>
+        <button class="btn btn-primary btn-sm" id="btn-dup-scan" data-i18n="dup.scan">Escanear</button>
+      </div>
+      <div class="table-wrap">
+        <table class="mod-table" id="dup-table">
+          <thead><tr>
+            <th class="col-dup-file" data-i18n="dup.col_file">Archivo</th>
+            <th class="col-dup-mod" data-i18n="dup.col_mod">Mod</th>
+            <th class="col-dup-prio" data-i18n="dup.col_priority">Prioridad</th>
+            <th class="col-dup-size" data-i18n="dup.col_size">Tamaño</th>
+            <th class="col-dup-state" data-i18n="dup.col_state">Estado</th>
+            <th class="col-dup-open" data-i18n="dup.col_open">Abrir</th>
+          </tr></thead>
+          <tbody id="dup-tbody">
+            <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;" data-i18n="dup.scan_hint">Pulsa Escanear para buscar archivos duplicados entre tus mods activos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:var(--text-dim);" data-i18n="dup.hint">El juego solo lee la copia del mod con mayor prioridad (numero mas alto; Overwrite esta por encima de todo); las demas quedan sombreadas y no tienen efecto.</div>
     </div>
   </section>
 
@@ -1348,6 +1600,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
         <ul style="margin-left:16px;margin-top:4px;">
           <li data-i18n="io.what_modlist">Lista de mods: prioridad, nombre, categoria, version, comentario MO2, link</li>
           <li data-i18n="io.what_memory">Overrides: comentario 2, categoria editada, link editado, etiquetas</li>
+          <li data-i18n="io.what_colors">Colores MO2 de los mods y sus significados</li>
           <li data-i18n="io.what_nemesis">Nemesis/Pandora/Custom: mods activados, desactivados, manuales (solo lista, no imagenes)</li>
         </ul>
       </div>
@@ -1414,11 +1667,100 @@ hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
       <div class="form-row">
         <button class="btn btn-sm" id="sep-color-clear" data-i18n="modlist.sep_color_clear">Quitar color</button>
       </div>
+      <p style="font-size:11px;color:var(--text-dim);margin:6px 0 0;line-height:1.4;" data-i18n="modlist.sep_color_hint">El color se guarda en el meta.ini del separador, igual que en MO2. Reinicia MO2 para ver el cambio alli.</p>
     </div>
     <div class="modal-footer">
       <button class="btn btn-primary" id="sep-color-save" data-i18n="modal.save">Guardar</button>
       <button class="btn" id="sep-color-cancel" data-i18n="modal.cancel">Cancelar</button>
     </div>
+  </div>
+</div>
+
+<!-- v6.3.0: Modal de color de UN mod (doble clic en el punto de color).
+     Paleta RGB + tabla de todos los colores con su significado (clic en una
+     fila = asignar ese color al mod; el boton de la fila abre la edicion
+     global del color y su significado). -->
+<div class="modal hidden" id="mod-color-modal">
+  <div class="modal-backdrop"></div>
+  <div class="modal-content" style="width:600px;max-width:95vw;">
+    <div class="modal-header">
+      <h3 id="mod-color-modal-title">Color MO2</h3>
+      <button class="modal-close" id="mod-color-modal-close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label data-i18n="modlist.modcolor_pick">Selecciona un color</label>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <input type="color" id="mod-color-picker" value="#3b82f6" style="width:60px;height:40px;border:none;background:none;cursor:pointer;">
+          <input type="text" id="mod-color-hex" value="#3b82f6" style="width:100px;font-family:var(--mono);font-size:13px;text-align:center;">
+          <span style="font-size:12px;color:var(--text-dim);"><span data-i18n="modlist.modcolor_meaning">Significado</span>: <span id="mod-color-meaning" style="color:var(--text);"></span></span>
+        </div>
+      </div>
+      <div class="form-row">
+        <label data-i18n="modlist.modcolor_presets">Colores predefinidos</label>
+        <div id="mod-color-presets" style="display:grid;grid-template-columns:repeat(9,1fr);gap:5px;max-width:360px;"></div>
+      </div>
+      <div class="form-row">
+        <label data-i18n="modlist.modcolor_table">Colores usados (clic para asignar al mod)</label>
+        <div style="max-height:200px;overflow:auto;border:1px solid var(--border);border-radius:6px;background:var(--bg);">
+          <table class="color-table" id="mod-color-table"></table>
+        </div>
+      </div>
+      <p style="font-size:11px;color:var(--text-dim);margin:6px 0 0;line-height:1.4;" data-i18n="modlist.modcolor_hint">El color se guarda en el meta.ini del mod, igual que en MO2. Reinicia MO2 para ver el cambio alli.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="mod-color-save" data-i18n="modal.save">Guardar</button>
+      <button class="btn" id="mod-color-clear" data-i18n="modlist.modcolor_clear">Quitar color</button>
+      <button class="btn" id="mod-color-cancel" data-i18n="modal.cancel">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- v6.3.0: Modal de edicion global de un color (desde la tarjeta de colores
+     o desde la tabla del modal anterior): paleta RGB + significado. Al
+     cambiar el color se reescribe el meta.ini de TODOS los mods que usan
+     ese color (con overlay de carga mientras tanto). -->
+<div class="modal hidden" id="color-edit-modal">
+  <div class="modal-backdrop"></div>
+  <div class="modal-content" style="width:480px;max-width:95vw;">
+    <div class="modal-header">
+      <h3 data-i18n="modlist.color_edit_title">Editar color y significado</h3>
+      <button class="modal-close" id="color-edit-modal-close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label data-i18n="modlist.color_new">Nuevo color</label>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <span id="color-edit-old-swatch" style="width:22px;height:22px;border-radius:4px;border:1px solid var(--border);display:inline-block;" title=""></span>
+          <span style="color:var(--text-dim);font-size:12px;" data-i18n="modlist.color_current">Actual</span>
+          <span style="color:var(--text-dim);">&rarr;</span>
+          <input type="color" id="color-edit-picker" value="#3b82f6" style="width:60px;height:40px;border:none;background:none;cursor:pointer;">
+          <input type="text" id="color-edit-hex" value="#3b82f6" style="width:100px;font-family:var(--mono);font-size:13px;text-align:center;">
+        </div>
+      </div>
+      <div class="form-row">
+        <label data-i18n="modlist.modcolor_presets">Colores predefinidos</label>
+        <div id="color-edit-presets" style="display:grid;grid-template-columns:repeat(9,1fr);gap:5px;max-width:360px;"></div>
+      </div>
+      <div class="form-row">
+        <label data-i18n="modlist.color_meaning">Significado del color</label>
+        <input type="text" id="color-edit-meaning" data-i18n-placeholder="modlist.color_meaning_placeholder" placeholder="p. ej.: Traducido por mi">
+      </div>
+      <p id="color-edit-count" style="font-size:12px;color:var(--text-dim);margin:4px 0 0;"></p>
+      <p style="font-size:11px;color:var(--text-dim);margin:6px 0 0;line-height:1.4;" data-i18n="modlist.color_edit_hint">Al cambiar el color se reescribira el color= del meta.ini de todos los mods que usan este color (los separadores conservan el suyo).</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="color-edit-save" data-i18n="modal.save">Guardar</button>
+      <button class="btn" id="color-edit-cancel" data-i18n="modal.cancel">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- v6.3.0: Overlay de carga global (edicion masiva de colores en meta.ini) -->
+<div class="loading-overlay hidden" id="loading-overlay">
+  <div class="loading-box">
+    <div class="loading-spinner"></div>
+    <span id="loading-text">...</span>
   </div>
 </div>
 
@@ -1434,12 +1776,27 @@ hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
       <button class="modal-close" id="mod-modal-close">&times;</button>
     </div>
     <div class="modal-body">
-      <div class="form-row"><label data-i18n="modal.name">Nombre</label><input type="text" id="mod-modal-name" disabled></div>
-      <div class="form-row"><label data-i18n="modal.category">Categoria (editable)</label><input type="text" id="mod-modal-category"></div>
-      <div class="form-row"><label data-i18n="modal.version">Version</label><input type="text" id="mod-modal-version" disabled></div>
-      <div class="form-row"><label data-i18n="modal.link">Link</label><input type="text" id="mod-modal-link" placeholder="https://..."></div>
+      <!-- v6.3.1: campos cortos en 2 columnas para que el modal sea mas
+           compacto y los botones Guardar/Cancelar queden a la vista -->
+      <div style="display:flex;gap:12px;">
+        <div class="form-row" style="flex:2 1 60%;"><label data-i18n="modal.name">Nombre</label><input type="text" id="mod-modal-name" disabled></div>
+        <div class="form-row" style="flex:1 1 40%;"><label data-i18n="modal.version">Version</label><input type="text" id="mod-modal-version" disabled></div>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <div class="form-row" style="flex:1 1 50%;"><label data-i18n="modal.category">Categoria (editable)</label><input type="text" id="mod-modal-category"></div>
+        <div class="form-row" style="flex:1 1 50%;"><label data-i18n="modal.link">Link</label><input type="text" id="mod-modal-link" placeholder="https://..."></div>
+      </div>
       <div class="form-row"><label data-i18n="modal.comment">Comentario MO2</label><textarea id="mod-modal-comment" rows="2"></textarea></div>
-      <div class="form-row"><label data-i18n="modal.comment2">Comentario 2</label><textarea id="mod-modal-comment2" rows="3"></textarea></div>
+      <div class="form-row"><label data-i18n="modal.comment2">Notas MO2</label><textarea id="mod-modal-comment2" rows="3"></textarea></div>
+      <div class="form-row"><label data-i18n="modal.mo2_color">Color MO2</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="color" id="mod-modal-color" value="#3b82f6" style="width:44px;height:32px;border:1px solid var(--border);background:var(--bg);cursor:pointer;border-radius:4px;">
+          <input type="text" id="mod-modal-color-hex" value="#3b82f6" style="width:100px;font-family:var(--mono);font-size:12px;text-align:center;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:4px 6px;">
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-dim);cursor:pointer;"><input type="checkbox" id="mod-modal-color-none" style="cursor:pointer;"> <span data-i18n="modal.mo2_color_none">Sin color</span></label>
+        </div>
+        <div id="mod-modal-color-presets" style="display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-top:8px;max-width:440px;"></div>
+        <p style="font-size:11px;color:var(--text-dim);margin:6px 0 0;line-height:1.4;" data-i18n="modal.mo2_color_hint">El comentario MO2, el comentario personal (notas) y el color se escriben directamente en el meta.ini del mod. Reinicia MO2 para ver los cambios en su lista.</p>
+      </div>
       <div class="form-row"><label data-i18n="modal.tags">Etiquetas (separadas por coma)</label>
         <div style="display:flex;gap:8px;align-items:center;">
           <input type="text" id="mod-modal-tags" style="flex:1;">
@@ -1459,6 +1816,10 @@ hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
 // ==================== utils.js ====================
 function escapeHtml(s){if(s===null||s===undefined)return"";return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");}
 function showToast(m,t="info",d=3000){const e=document.getElementById("toast");e.textContent=m;e.className="toast show "+t;clearTimeout(e._t);e._t=setTimeout(()=>{e.className="toast "+t;},d);}
+// v6.3.0: overlay de carga global (edicion masiva de colores en meta.ini,
+// restauracion de respaldos con colores, etc.)
+function showLoading(t){const o=document.getElementById("loading-overlay");if(!o)return;document.getElementById("loading-text").textContent=t||"...";o.classList.remove("hidden");}
+function hideLoading(){const o=document.getElementById("loading-overlay");if(o)o.classList.add("hidden");}
 function debounce(fn,ms){let t=null;return function(...a){clearTimeout(t);t=setTimeout(()=>fn.apply(this,a),ms);};}
 function formatBytes(b){if(b<1024)return b+" B";if(b<1048576)return(b/1024).toFixed(1)+" KB";return(b/1048576).toFixed(1)+" MB";}
 function fileToBase64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const i=r.result.indexOf(",");res(i>=0?r.result.slice(i+1):r.result);};r.onerror=rej;r.readAsDataURL(f);});}
@@ -1483,6 +1844,12 @@ const Api={
   async reorderMods(names){const r=await fetch("/api/reorder",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({names})});const d=await r.json();if(!d.ok)throw new Error(d.error);return d.data;},
   async updatePriority(name,priority){const r=await fetch(`/api/mods/${encodeURIComponent(name)}/priority`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({priority})});const d=await r.json();if(!d.ok)throw new Error(d.error);return d.data;},
   async updateMod(n,o){const r=await fetch("/api/mods/"+encodeURIComponent(n),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});const d=await r.json();if(!d.ok)throw new Error(d.error);return d.data;},
+  async getModMeta(n){const r=await fetch("/api/mod_meta/"+encodeURIComponent(n));const d=await r.json();if(!d.ok)throw new Error(d.error);return d.data;},
+  async getModColors(){const r=await fetch("/api/mod_colors");const d=await r.json();if(!d.ok)throw new Error(d.error);return d.data;},
+  async setModMetaColor(n,rgb){const r=await fetch("/api/mod_meta/"+encodeURIComponent(n)+"/color",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rgb===null?{clear:true}:{rgb:rgb})});const d=await r.json();if(!d.ok)throw new Error(d.error);return d.data;},
+  async getColorMeanings(){const r=await fetch("/api/color_meanings");const d=await r.json();if(!d.ok)throw new Error(d.error);return d.data;},
+  async setColorMeaning(color,meaning){const r=await fetch("/api/color_meanings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({color:color,meaning:meaning})});const d=await r.json();if(!d.ok)throw new Error(d.error);return d.data;},
+  async editColor(oldColor,newColor,meaning){const r=await fetch("/api/color_edit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({old_color:oldColor,new_color:newColor,meaning:meaning})});const d=await r.json();if(!d.ok)throw new Error(d.error);return d.data;},
   async forgetMod(n){const r=await fetch("/api/mods/"+encodeURIComponent(n)+"/forget",{method:"POST"});const d=await r.json();if(!d.ok)throw new Error(d.error);return d;},
   async forgetAllMods(names){const r=await fetch("/api/mods/forget_all",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({names})});const d=await r.json();if(!d.ok)throw new Error(d.error);return d.data;},
   async setCollapse(s,c){const r=await fetch("/api/collapse/"+encodeURIComponent(s),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({collapsed:c})});const d=await r.json();if(!d.ok)throw new Error(d.error);return d;},
@@ -1520,10 +1887,19 @@ const Api={
 window.Api=Api;
 
 // ==================== modlist.js ====================
-const ModlistTab={filters:{search:"",separator:"",status:"",category:"",tags:""},lastState:null,editingMod:null,hideDeleted:false,_delegationInit:false,_lastStateHash:"",
+const ModlistTab={filters:{search:"",separator:"",status:"",category:"",tags:""},lastState:null,editingMod:null,hideDeleted:false,_delegationInit:false,_lastStateHash:"",mo2Colors:{},_metaColor:undefined,_modalColorEventsBound:false,colorMeanings:{},_colorsExpanded:false,_modColorMod:null,_colorEditOld:null,_modColorModalInit:false,_colorEditModalInit:false,
   init(){
     // Configurar event delegation en el tbody (una sola vez)
     this.initDelegation();
+    // v6.3.0: colores MO2 (meta.ini) de todos los mods, para los puntos de
+    // la lista y para saber el color actual al abrir el modal de edicion.
+    this.loadMo2Colors();
+    // v6.3.0: registro de significados + tarjeta de colores + modales de color
+    this.loadColorMeanings();
+    this.initColorsCard();
+    this.initModColorModal();
+    this.initColorEditModal();
+    this.initModalColorEvents();
     // Cargar preferencia "ocultar eliminados" desde localStorage
     this.hideDeleted=localStorage.getItem("mlm_hide_deleted")==="1";
     const hbtn=document.getElementById("btn-hide-deleted");
@@ -1658,6 +2034,339 @@ const ModlistTab={filters:{search:"",separator:"",status:"",category:"",tags:""}
     document.addEventListener("i18n:changed",()=>{if(this.lastState)this.render();});
     this.initResizableColumns();
   },
+  loadMo2Colors(){
+    // Carga {nombre: "#rrggbb"} de /api/mod_colors. Los colores de MO2
+    // (incluidos los de separadores) se recargan al actualizar/sincronizar;
+    // solo se re-renderiza si el mapa de colores realmente cambio.
+    Api.getModColors().then(c=>{
+      const prev=this.mo2Colors||{};
+      const next=c||{};
+      let changed=Object.keys(prev).length!==Object.keys(next).length;
+      if(!changed){for(const k in next){if(prev[k]!==next[k]){changed=true;break;}}}
+      this.mo2Colors=next;
+      if(changed&&this.lastState)this.render();
+      else if(changed)this.renderColorsCard();
+    }).catch(()=>{});
+  },
+  // ==================== v6.3.0: colores y significados ====================
+  loadColorMeanings(){
+    // Registro {"#rrggbb": "significado"} desde /api/color_meanings
+    Api.getColorMeanings().then(d=>{
+      this.colorMeanings=(d&&d.meanings)||{};
+      this.renderColorsCard();
+      // v6.3.1: los tooltips de los puntos de color de la lista usan los
+      // significados -> re-renderizar si la tabla ya se dibujo (para que
+      // muestren el nombre del color o "No definido" sin esperar al polling).
+      if(this.lastState&&this._renderedOnce)this.render();
+    }).catch(()=>{});
+  },
+  _sepNames(){
+    const s=new Set();
+    if(this.lastState){for(const m of this.lastState.mods){if(m.is_separator&&m.name)s.add(m.name);}}
+    return s;
+  },
+  _distinctColors(){
+    // Colores distintos de mods (sin separadores: sus colores son visuales
+    // por seccion, no parte de la leyenda). [{hex,meaning,count}] por uso.
+    const sepNames=this._sepNames();
+    const counts={};
+    for(const name in this.mo2Colors){
+      if(sepNames.has(name))continue;
+      const c=this.mo2Colors[name];
+      if(!c)continue;
+      counts[c]=(counts[c]||0)+1;
+    }
+    return Object.keys(counts).map(hex=>({hex:hex,meaning:this.colorMeanings[hex]||"",count:counts[hex]}))
+      .sort((a,b)=>b.count-a.count||(a.hex<b.hex?-1:1));
+  },
+  renderColorsCard(){
+    // Tarjeta "Colores y significado": hasta 8 celdas (7 colores + "ver mas");
+    // al expandir muestra todos. Clic en un color = editar color/significado.
+    const card=document.getElementById("colors-card");
+    const grid=document.getElementById("colors-legend-grid");
+    if(!card||!grid)return;
+    const colors=this._distinctColors();
+    if(!colors.length){card.style.display="none";grid.innerHTML="";return;}
+    card.style.display="";
+    const MAX=7;
+    const expanded=this._colorsExpanded===true;
+    let html="";
+    const cell=(c)=>{
+      const txt=c.meaning||c.hex;
+      const tip=(c.meaning?escapeHtml(c.meaning)+" — ":"")+c.hex+" · "+I18n.t("modlist.color_used_by").replace("{n}",c.count);
+      return `<button type="button" class="color-cell" data-color="${c.hex}" title="${tip}"><span class="sw" style="background:${c.hex};"></span><span class="txt">${escapeHtml(txt)}</span></button>`;
+    };
+    if(!expanded&&colors.length>MAX+1){
+      for(let i=0;i<MAX;i++)html+=cell(colors[i]);
+      html+=`<button type="button" class="color-cell more" data-more="1">${I18n.t("modlist.colors_more").replace("{n}",colors.length-MAX)}</button>`;
+    }else{
+      for(const c of colors)html+=cell(c);
+      if(colors.length>MAX+1){
+        html+=`<button type="button" class="color-cell more" data-more="1">${I18n.t("modlist.colors_less")}</button>`;
+      }
+    }
+    grid.innerHTML=html;
+  },
+  initColorsCard(){
+    // Delegacion en la tarjeta: celda de color = editar; "ver mas/menos" = expandir/contraer
+    const grid=document.getElementById("colors-legend-grid");
+    if(!grid)return;
+    grid.addEventListener("click",(e)=>{
+      if(!e.target||!e.target.closest)return;
+      const more=e.target.closest(".color-cell.more");
+      if(more){this._colorsExpanded=!this._colorsExpanded;this.renderColorsCard();return;}
+      const cell=e.target.closest(".color-cell");
+      if(cell&&cell.dataset.color)this.openColorEditModal(cell.dataset.color);
+    });
+  },
+  _presetsList(){
+    // Paleta clasica del selector de Qt/MO2 (+ blanco/gris)
+    return ["#ff0000","#aa0000","#ff8000","#ffa500","#ffff00","#808000",
+            "#00ff00","#008000","#005500","#00ffff","#008080","#0000ff",
+            "#00007f","#000080","#800080","#ff00ff","#808080","#ffffff"];
+  },
+  openModColorModal(m){
+    // Modal de color de UN mod (doble clic en su celda de color): paleta RGB
+    // + tabla con todos los colores y su significado. El significado se ve
+    // junto al picker; clic en una fila de la tabla asigna ese color al mod.
+    this._modColorMod=m;
+    const modal=document.getElementById("mod-color-modal");
+    const picker=document.getElementById("mod-color-picker");
+    const hex=document.getElementById("mod-color-hex");
+    document.getElementById("mod-color-modal-title").textContent=I18n.t("modlist.modcolor_title")+": "+(m.display_name||m.name);
+    const current=(this.mo2Colors&&this.mo2Colors[m.name])||null;
+    const start=current||"#3b82f6";
+    picker.value=start;hex.value=start;
+    picker.oninput=()=>{hex.value=picker.value;this._syncModColorMeaning(picker.value);};
+    hex.oninput=()=>{
+      if(/^#[0-9a-fA-F]{6}$/.test(hex.value)){
+        picker.value=hex.value.toLowerCase();this._syncModColorMeaning(picker.value);
+      }
+    };
+    const wrap=document.getElementById("mod-color-presets");
+    wrap.innerHTML="";
+    for(const c of this._presetsList()){
+      const sw=document.createElement("button");
+      sw.type="button";
+      sw.style.cssText=`background:${c};width:100%;height:20px;border:1px solid rgba(255,255,255,0.3);border-radius:3px;cursor:pointer;padding:0;display:block;`;
+      sw.title=c+(this.colorMeanings[c]?" — "+this.colorMeanings[c]:"");
+      sw.addEventListener("click",()=>{picker.value=c;hex.value=c;this._syncModColorMeaning(c);});
+      wrap.appendChild(sw);
+    }
+    this._renderModColorTable(start);
+    this._syncModColorMeaning(start);
+    modal.classList.remove("hidden");
+  },
+  _syncModColorMeaning(color){
+    // Muestra junto al picker el significado del color seleccionado
+    const el=document.getElementById("mod-color-meaning");
+    if(!el)return;
+    el.textContent=this.colorMeanings[color]||I18n.t("modlist.modcolor_no_meaning");
+  },
+  _renderModColorTable(activeColor){
+    const tb=document.getElementById("mod-color-table");
+    if(!tb)return;
+    const colors=this._distinctColors();
+    if(!colors.length){
+      tb.innerHTML=`<tr><td style="color:var(--text-dim);padding:8px;">—</td></tr>`;
+      return;
+    }
+    let html=`<thead><tr><th style="width:26px;"></th><th>${I18n.t("modlist.color_meaning")}</th><th style="width:40px;" class="cnt">Nº</th><th style="width:34px;"></th></tr></thead><tbody>`;
+    for(const c of colors){
+      const txt=c.meaning?escapeHtml(c.meaning):`<span style="color:var(--text-dim);">${c.hex}</span>`;
+      const rowStyle=(c.hex===activeColor)?' style="background:var(--card-hover);"':"";
+      html+=`<tr class="clk" data-color="${c.hex}"${rowStyle}><td><span class="sw" style="background:${c.hex};"></span></td><td>${txt}</td><td class="cnt">${c.count}</td><td><button type="button" class="cell-btn" data-edit-color="${c.hex}" title="${I18n.t("modlist.modcolor_table_edit")}">&#9998;</button></td></tr>`;
+    }
+    html+="</tbody>";
+    tb.innerHTML=html;
+  },
+  initModColorModal(){
+    // Eventos del modal de color de un mod (una sola vez)
+    if(this._modColorModalInit)return;
+    this._modColorModalInit=true;
+    const modal=document.getElementById("mod-color-modal");
+    document.getElementById("mod-color-modal-close").addEventListener("click",()=>modal.classList.add("hidden"));
+    document.getElementById("mod-color-cancel").addEventListener("click",()=>modal.classList.add("hidden"));
+    document.querySelector("#mod-color-modal .modal-backdrop").addEventListener("click",()=>modal.classList.add("hidden"));
+    // Tabla: clic en fila = asignar ese color al mod; boton = editar global
+    document.getElementById("mod-color-table").addEventListener("click",(e)=>{
+      if(!e.target||!e.target.closest)return;
+      const btn=e.target.closest("[data-edit-color]");
+      if(btn){
+        e.stopPropagation();
+        modal.classList.add("hidden");
+        this.openColorEditModal(btn.dataset.editColor);
+        return;
+      }
+      const tr=e.target.closest("tr.clk");
+      if(!tr||!tr.dataset.color)return;
+      const c=tr.dataset.color;
+      document.getElementById("mod-color-picker").value=c;
+      document.getElementById("mod-color-hex").value=c;
+      this._syncModColorMeaning(c);
+      const tb=document.getElementById("mod-color-table");
+      tb.querySelectorAll("tr.clk").forEach(x=>x.removeAttribute("style"));
+      tr.style.background="var(--card-hover)";
+    });
+    document.getElementById("mod-color-save").addEventListener("click",async()=>{
+      const m=this._modColorMod;
+      if(!m)return;
+      const color=document.getElementById("mod-color-picker").value.toLowerCase();
+      const old=(this.mo2Colors&&this.mo2Colors[m.name])||null;
+      if(color===old){modal.classList.add("hidden");return;}
+      try{
+        const rgb=[parseInt(color.slice(1,3),16),parseInt(color.slice(3,5),16),parseInt(color.slice(5,7),16)];
+        const res=await Api.setModMetaColor(m.name,rgb);
+        if(!this.mo2Colors)this.mo2Colors={};
+        this.mo2Colors[m.name]=color;
+        modal.classList.add("hidden");
+        if(res&&res.meta_saved)showToast(I18n.t("modal.restart_mo2"),"warning",8000);
+        else showToast(I18n.t("modal.saved_ok"),"success");
+        this.renderColorsCard();
+        if(this.lastState)this.render();
+      }catch(err){showToast(I18n.t("topbar.error")+": "+err.message,"error");}
+    });
+    document.getElementById("mod-color-clear").addEventListener("click",async()=>{
+      const m=this._modColorMod;
+      if(!m)return;
+      try{
+        const res=await Api.setModMetaColor(m.name,null);
+        if(this.mo2Colors)delete this.mo2Colors[m.name];
+        modal.classList.add("hidden");
+        if(res&&res.meta_saved)showToast(I18n.t("modal.restart_mo2"),"warning",8000);
+        else showToast(I18n.t("modal.saved_ok"),"success");
+        this.renderColorsCard();
+        if(this.lastState)this.render();
+      }catch(err){showToast(I18n.t("topbar.error")+": "+err.message,"error");}
+    });
+  },
+  openColorEditModal(hex){
+    // Modal de edicion GLOBAL de un color: paleta RGB + significado. Si se
+    // cambia el color, se reescribe el meta.ini de todos los mods que usan
+    // ese color (con overlay de carga mientras tanto).
+    this._colorEditOld=hex;
+    const modal=document.getElementById("color-edit-modal");
+    const picker=document.getElementById("color-edit-picker");
+    const hexIn=document.getElementById("color-edit-hex");
+    const oldSw=document.getElementById("color-edit-old-swatch");
+    oldSw.style.background=hex;
+    oldSw.title=hex;
+    picker.value=hex;hexIn.value=hex;
+    picker.oninput=()=>{hexIn.value=picker.value;};
+    hexIn.oninput=()=>{
+      if(/^#[0-9a-fA-F]{6}$/.test(hexIn.value)){picker.value=hexIn.value.toLowerCase();}
+    };
+    document.getElementById("color-edit-meaning").value=this.colorMeanings[hex]||"";
+    const colors=this._distinctColors();
+    const cur=colors.find(c=>c.hex===hex);
+    document.getElementById("color-edit-count").textContent=I18n.t("modlist.color_edit_count_hint").replace("{n}",cur?cur.count:0);
+    const wrap=document.getElementById("color-edit-presets");
+    wrap.innerHTML="";
+    for(const c of this._presetsList()){
+      const sw=document.createElement("button");
+      sw.type="button";
+      sw.style.cssText=`background:${c};width:100%;height:20px;border:1px solid rgba(255,255,255,0.3);border-radius:3px;cursor:pointer;padding:0;display:block;`;
+      sw.title=c+(this.colorMeanings[c]?" — "+this.colorMeanings[c]:"");
+      sw.addEventListener("click",()=>{picker.value=c;hexIn.value=c;});
+      wrap.appendChild(sw);
+    }
+    modal.classList.remove("hidden");
+  },
+  initColorEditModal(){
+    // Eventos del modal de edicion global de color (una sola vez)
+    if(this._colorEditModalInit)return;
+    this._colorEditModalInit=true;
+    const modal=document.getElementById("color-edit-modal");
+    document.getElementById("color-edit-modal-close").addEventListener("click",()=>modal.classList.add("hidden"));
+    document.getElementById("color-edit-cancel").addEventListener("click",()=>modal.classList.add("hidden"));
+    document.querySelector("#color-edit-modal .modal-backdrop").addEventListener("click",()=>modal.classList.add("hidden"));
+    document.getElementById("color-edit-save").addEventListener("click",async()=>{
+      const old=this._colorEditOld;
+      if(!old)return;
+      let neu=document.getElementById("color-edit-picker").value.toLowerCase();
+      const hexIn=document.getElementById("color-edit-hex");
+      const hexVal=hexIn.value.trim().toLowerCase();
+      if(/^#[0-9a-f]{6}$/.test(hexVal))neu=hexVal;
+      const meaning=document.getElementById("color-edit-meaning").value.trim();
+      const curMeaning=this.colorMeanings[old]||"";
+      try{
+        if(neu!==old){
+          // Cambiar el color en TODOS los mods que lo usan: reescritura
+          // masiva de meta.ini -> overlay de carga mientras se edita
+          showLoading(I18n.t("modlist.colors_editing_meta"));
+          let res;
+          try{
+            res=await Api.editColor(old,neu,meaning);
+          }catch(err){hideLoading();throw err;}
+          hideLoading();
+          this.colorMeanings=(res&&res.meanings)||this.colorMeanings;
+          const sepNames=this._sepNames();
+          for(const n in this.mo2Colors){
+            if(this.mo2Colors[n]===old&&!sepNames.has(n))this.mo2Colors[n]=neu;
+          }
+          showToast(I18n.t("modlist.colors_updated").replace("{n}",res?res.updated:0)+" — "+I18n.t("modal.restart_mo2"),"warning",8000);
+        }else{
+          if(meaning===curMeaning){modal.classList.add("hidden");return;}
+          const res=await Api.setColorMeaning(neu,meaning);
+          this.colorMeanings=(res&&res.meanings)||this.colorMeanings;
+          showToast(I18n.t("modal.saved_ok"),"success");
+        }
+        modal.classList.add("hidden");
+        this.renderColorsCard();
+        if(this.lastState)this.render();
+      }catch(e){showToast(I18n.t("topbar.error")+": "+e.message,"error");}
+    });
+  },
+  initModalColorEvents(){
+    // Eventos del editor de color MO2 del modal (se enganchan una sola vez)
+    if(this._modalColorEventsBound)return;
+    this._modalColorEventsBound=true;
+    const picker=document.getElementById("mod-modal-color");
+    const hex=document.getElementById("mod-modal-color-hex");
+    const none=document.getElementById("mod-modal-color-none");
+    picker.addEventListener("input",()=>{none.checked=false;this._metaColor=picker.value;hex.value=picker.value;});
+    hex.addEventListener("change",()=>{
+      let v=hex.value.trim();
+      if(/^#[0-9a-fA-F]{6}$/.test(v)){
+        this._metaColor=v.toLowerCase();picker.value=this._metaColor;none.checked=false;
+      }else if(/^[0-9a-fA-F]{6}$/.test(v)){
+        this._metaColor=("#"+v).toLowerCase();hex.value=this._metaColor;picker.value=this._metaColor;none.checked=false;
+      }else{
+        this._applyModalColor(); // valor invalido: restaurar
+      }
+    });
+    none.addEventListener("change",()=>{
+      if(none.checked){this._metaColor=null;}
+      else if(/^#[0-9a-fA-F]{6}$/.test(hex.value)){this._metaColor=hex.value.toLowerCase();}
+    });
+  },
+  _applyModalColor(){
+    // Sincroniza picker / hex / checkbox "Sin color" con this._metaColor
+    const picker=document.getElementById("mod-modal-color");
+    const hex=document.getElementById("mod-modal-color-hex");
+    const none=document.getElementById("mod-modal-color-none");
+    const c=this._metaColor;
+    const valid=typeof c==="string"&&/^#[0-9a-fA-F]{6}$/.test(c);
+    if(valid){picker.value=c.toLowerCase();hex.value=c.toLowerCase();}
+    none.checked=!valid;
+  },
+  _renderColorPresets(){
+    // Paleta de colores predefinidos (incluye los colores "clasicos" del
+    // selector de Qt/MO2: verde oscuro, azul oscuro y rojo oscuro).
+    const wrap=document.getElementById("mod-modal-color-presets");
+    if(!wrap||wrap.childElementCount)return;
+    const presets=["#ff0000","#aa0000","#ff8000","#ffa500","#ffff00","#808000",
+                   "#00ff00","#008000","#005500","#00ffff","#008080","#0000ff",
+                   "#00007f","#000080","#800080","#ff00ff","#808080","#ffffff"];
+    for(const c of presets){
+      const sw=document.createElement("button");
+      sw.type="button";
+      sw.style.cssText=`background:${c};width:100%;height:20px;border:1px solid rgba(255,255,255,0.3);border-radius:3px;cursor:pointer;padding:0;display:block;`;
+      sw.title=c;
+      sw.addEventListener("click",()=>{this._metaColor=c;this._applyModalColor();});
+      wrap.appendChild(sw);
+    }
+  },
   initDelegation(){
     // Event delegation: un solo set de listeners en el tbody en lugar de uno por fila
     // Esto reduce drasticamente el uso de memoria para listas grandes (4000+ mods)
@@ -1715,6 +2424,17 @@ const ModlistTab={filters:{search:"",separator:"",status:"",category:"",tags:""}
     });
     // Doble click: abrir modal para editar
     tb.addEventListener("dblclick",(e)=>{
+      // v6.3.0: doble clic en la celda del punto de color -> modal de color
+      // (paleta RGB + tabla de colores con significado), no el modal del mod
+      if(e.target.closest){
+        const cCell=e.target.closest("td.col-mo2color");
+        if(cCell){
+          const ctr=findTr(cCell);
+          const cname=ctr&&ctr.dataset.modname;
+          if(cname){const cmod=findMod(cname);if(cmod)this.openModColorModal(cmod);}
+          return;
+        }
+      }
       const tr=findTr(e.target);
       if(!tr)return;
       const modname=tr.dataset.modname;
@@ -1729,8 +2449,13 @@ const ModlistTab={filters:{search:"",separator:"",status:"",category:"",tags:""}
         const newPrio=parseInt(e.target.value);
         if(isNaN(newPrio))return;
         try{
-          await Api.updatePriority(modname,newPrio);
+          const d=await Api.updatePriority(modname,newPrio);
           showToast(I18n.t("modlist.priority_updated"),"success");
+          // v6.3.2: avisar si no se pudo escribir modlist.txt (MO2 no
+          // reflejar el cambio al refrescar)
+          if(d&&d.modlist_txt_updated===false){
+            showToast(I18n.t("modlist.modlist_txt_error").replace("{error}",d.modlist_txt_error||"?"),"warning");
+          }
           await this.refresh();
         }catch(err){showToast(I18n.t("topbar.error")+": "+err.message,"error");}
       }
@@ -1797,13 +2522,72 @@ const ModlistTab={filters:{search:"",separator:"",status:"",category:"",tags:""}
     });
   },
   initResizableColumns(){
+    // v6.3.2: redimensionado REAL de columnas: arrastrar el borde derecho
+    // del encabezado (la zona del asa ::after). Antes solo existia el cursor
+    // col-resize pero el ancho nunca cambiaba. Los anchos se guardan en la
+    // configuracion del plugin (settings.json via /api/settings) para que
+    // se recuerden; localStorage queda como respaldo heredado.
     const t=document.getElementById("modlist-table");if(!t)return;
-    const ths=t.querySelectorAll("thead th[data-col]");
-    const saved=this.loadColumnWidths();
-    ths.forEach(th=>{const c=th.dataset.col;if(saved[c])th.style.width=saved[c]+"px";new MutationObserver(()=>this.saveColumnWidths()).observe(th,{attributes:true,attributeFilter:["style"]});});
+    const thead=t.querySelector("thead");if(!thead)return;
+    let drag=null;
+    thead.addEventListener("mousedown",(e)=>{
+      if(e.button!==0)return;
+      const th=e.target.closest("th");if(!th)return;
+      const rect=th.getBoundingClientRect();
+      // solo iniciar si el mouse esta en la zona del borde derecho
+      if(rect.right-e.clientX>9)return;
+      e.preventDefault();
+      const minW=parseFloat(getComputedStyle(th).minWidth);
+      drag={th,startX:e.clientX,startW:rect.width,min:(isNaN(minW)||minW<24?24:minW)};
+      document.body.classList.add("mlm-col-resizing");
+    });
+    document.addEventListener("mousemove",(e)=>{
+      if(!drag)return;
+      let w=drag.startW+(e.clientX-drag.startX);
+      if(w<drag.min)w=drag.min;
+      drag.th.style.width=w+"px";
+      e.preventDefault();
+    });
+    const endDrag=()=>{
+      if(!drag)return;
+      drag=null;
+      document.body.classList.remove("mlm-col-resizing");
+      this.saveColumnWidths();
+    };
+    document.addEventListener("mouseup",endDrag);
+    // aplicar los anchos guardados en la configuracion del plugin
+    this.applyColumnWidths();
   },
-  loadColumnWidths(){try{const r=localStorage.getItem("mlm_col_widths");return r?JSON.parse(r):{};}catch(e){return{};}},
-  saveColumnWidths(){const t=document.getElementById("modlist-table");if(!t)return;const w={};t.querySelectorAll("thead th[data-col]").forEach(th=>{const x=th.getBoundingClientRect().width;if(x>0)w[th.dataset.col]=Math.round(x);});try{localStorage.setItem("mlm_col_widths",JSON.stringify(w));}catch(e){}},
+  async applyColumnWidths(){
+    // v6.3.2: prioridad: configuracion del plugin (settings.json); si no hay,
+    // respaldo heredado de localStorage; si tampoco, anchos CSS por defecto.
+    const t=document.getElementById("modlist-table");if(!t)return;
+    let w=null;
+    try{
+      const s=await Api.getSettings();
+      if(s&&s.modlist_cols&&Object.keys(s.modlist_cols).length)w=s.modlist_cols;
+    }catch(e){}
+    if(!w){
+      try{const r=localStorage.getItem("mlm_col_widths");if(r)w=JSON.parse(r);}catch(e){}
+    }
+    if(!w||typeof w!=="object")return;
+    t.querySelectorAll("thead th[data-col]").forEach(th=>{
+      const c=th.dataset.col;
+      if(w[c]&&isFinite(w[c])&&w[c]>0)th.style.width=w[c]+"px";
+    });
+  },
+  saveColumnWidths(){
+    const t=document.getElementById("modlist-table");if(!t)return;
+    const w={};
+    t.querySelectorAll("thead th[data-col]").forEach(th=>{
+      const x=th.getBoundingClientRect().width;
+      if(x>0)w[th.dataset.col]=Math.round(x);
+    });
+    // v6.3.2: respaldo local instantaneo + configuracion del plugin
+    // (settings.json) para que los anchos se recuerden siempre
+    try{localStorage.setItem("mlm_col_widths",JSON.stringify(w));}catch(e){}
+    Api.saveSettings({modlist_cols:w}).catch(()=>{});
+  },
   async refresh(force=false){
     try{
       const s=await Api.getState();
@@ -1818,6 +2602,12 @@ const ModlistTab={filters:{search:"",separator:"",status:"",category:"",tags:""}
       if(filtersChanged||!this._renderedOnce||force){
         this._renderedOnce=true;
         this.render();
+      }
+      // v6.3.0: recargar los colores de meta.ini al actualizar/sincronizar o
+      // cuando el estado cambio, para ver los colores editados en MO2 sin
+      // reiniciar el plugin (solo re-renderiza si algun color cambio).
+      if(filtersChanged||force){
+        this.loadMo2Colors();
       }
     }catch(e){showToast(I18n.t("topbar.error")+": "+e.message,"error");}
   },
@@ -1907,13 +2697,23 @@ const ModlistTab={filters:{search:"",separator:"",status:"",category:"",tags:""}
         htmlParts.push(this.renderSeparatorHtml(sec,sepColors));
       }
       if(sec.collapsed&&!hasActiveFilters)continue;
-      const sepColor=sec.separator?sepColors[sec.separator.name]:null;
+      // v6.3.0: color efectivo del separador = el de SU meta.ini (el mismo que
+      // usa MO2); si no tiene, el color local (localStorage) como herencia.
+      // Las filas de mods bajo el separador usan el MISMO color efectivo que
+      // la fila del separador, para que al cambiar el color (en MO2 o en el
+      // plugin) el degradado de toda la seccion se actualice.
+      let effSepColor=null;
+      if(sec.separator){
+        const metaSepColor=this.mo2Colors&&this.mo2Colors[sec.separator.name];
+        const legacySep=sepColors[sec.separator.name];
+        effSepColor=metaSepColor||(legacySep&&legacySep.color)||null;
+      }
       for(let i=0;i<mods.length;i++){
         const m=mods[i];
         m._rowColor=null;
         m._rowTextColor=null;
-        if(sepColor&&sepColor.color){
-          m._rowColor=this.alternateColor(sepColor.color,i%2===0);
+        if(effSepColor){
+          m._rowColor=this.alternateColor(effSepColor,i%2===0);
         }
         htmlParts.push(this.renderModRowHtml(m));
       }
@@ -1930,7 +2730,7 @@ const ModlistTab={filters:{search:"",separator:"",status:"",category:"",tags:""}
       // Anadir indicador de carga
       const loadRow=document.createElement("tr");
       loadRow.id="modlist-load-more";
-      loadRow.innerHTML=`<td colspan="${window.Extensions?10:9}" style="text-align:center;color:var(--accent);padding:12px;font-size:13px;">${I18n.t("modlist.loading_more").replace("{count}",htmlParts.length-CHUNK_SIZE)}</td>`;
+      loadRow.innerHTML=`<td colspan="${window.Extensions?11:10}" style="text-align:center;color:var(--accent);padding:12px;font-size:13px;">${I18n.t("modlist.loading_more").replace("{count}",htmlParts.length-CHUNK_SIZE)}</td>`;
       tb.appendChild(loadRow);
       let offset=CHUNK_SIZE;
       const renderChunk=()=>{
@@ -1946,13 +2746,16 @@ const ModlistTab={filters:{search:"",separator:"",status:"",category:"",tags:""}
           // Anadir indicador de carga para el siguiente chunk
           const lr2=document.createElement("tr");
           lr2.id="modlist-load-more";
-          lr2.innerHTML=`<td colspan="${window.Extensions?10:9}" style="text-align:center;color:var(--accent);padding:12px;font-size:13px;">${I18n.t("modlist.loading_more").replace("{count}",htmlParts.length-offset)}</td>`;
+          lr2.innerHTML=`<td colspan="${window.Extensions?11:10}" style="text-align:center;color:var(--accent);padding:12px;font-size:13px;">${I18n.t("modlist.loading_more").replace("{count}",htmlParts.length-offset)}</td>`;
           tb.appendChild(lr2);
           requestAnimationFrame(renderChunk);
         }
       };
       requestAnimationFrame(renderChunk);
     }
+    // v6.3.0: tarjeta de colores y significados (depende de mo2Colors +
+    // colorMeanings; se refresca en cada render)
+    this.renderColorsCard();
   },
   loadSepColors(){
     try{
@@ -1999,13 +2802,18 @@ const ModlistTab={filters:{search:"",separator:"",status:"",category:"",tags:""}
   },
   openSepColorModal(sepName){
     const colors=this.loadSepColors();
-    const current=colors[sepName]||{color:"#3b82f6",text:"#ffffff"};
+    // v6.3.0: el color actual es el del meta.ini del separador (el mismo que
+    // usa MO2); el color local (localStorage) solo es herencia cuando el
+    // separador no tiene color en MO2.
+    const metaColor=(this.mo2Colors&&this.mo2Colors[sepName])||null;
+    const legacy=colors[sepName];
+    const currentColor=metaColor||(legacy?legacy.color:"#3b82f6");
     this._editingSepName=sepName;
     const modal=document.getElementById("sep-color-modal");
     const picker=document.getElementById("sep-color-picker");
     const hexInput=document.getElementById("sep-color-hex");
-    picker.value=current.color;
-    hexInput.value=current.color;
+    picker.value=currentColor;
+    hexInput.value=currentColor;
     // Sincronizar picker <-> hex input
     picker.oninput=()=>{hexInput.value=picker.value;};
     hexInput.oninput=()=>{
@@ -2027,7 +2835,7 @@ const ModlistTab={filters:{search:"",separator:"",status:"",category:"",tags:""}
         presets.querySelectorAll("div").forEach(d=>d.style.border="2px solid transparent");
         sw.style.border="2px solid white";
       });
-      if(c.toLowerCase()===current.color.toLowerCase())sw.style.border="2px solid white";
+      if(c.toLowerCase()===currentColor.toLowerCase())sw.style.border="2px solid white";
       presets.appendChild(sw);
     }
     modal.classList.remove("hidden");
@@ -2037,21 +2845,48 @@ const ModlistTab={filters:{search:"",separator:"",status:"",category:"",tags:""}
       document.getElementById("sep-color-modal-close").addEventListener("click",()=>modal.classList.add("hidden"));
       document.getElementById("sep-color-cancel").addEventListener("click",()=>modal.classList.add("hidden"));
       document.querySelector("#sep-color-modal .modal-backdrop").addEventListener("click",()=>modal.classList.add("hidden"));
-      document.getElementById("sep-color-save").addEventListener("click",()=>{
+      document.getElementById("sep-color-save").addEventListener("click",async()=>{
         const color=document.getElementById("sep-color-picker").value;
-        const colors=this.loadSepColors();
         if(!this._editingSepName)return;
-        colors[this._editingSepName]={color:color,text:this.autoTextColor(color)};
+        const sep=this._editingSepName;
+        const colors=this.loadSepColors();
+        // v6.3.0: el color se escribe en el meta.ini del separador (misma
+        // codificacion @Variant que usa MO2). El color local queda como
+        // espejo/herencia por si la carpeta del separador desaparece.
+        let metaSaved=false;
+        try{
+          const rgb=[parseInt(color.slice(1,3),16),parseInt(color.slice(3,5),16),parseInt(color.slice(5,7),16)];
+          const res=await Api.setModMetaColor(sep,rgb);
+          if(res&&res.meta_saved)metaSaved=true;
+          if(!this.mo2Colors)this.mo2Colors={};
+          this.mo2Colors[sep]=color.toLowerCase();
+        }catch(e){
+          showToast(I18n.t("topbar.error")+": "+e.message,"error");
+        }
+        colors[sep]={color:color,text:this.autoTextColor(color)};
         this.saveSepColors(colors);
         modal.classList.add("hidden");
+        if(metaSaved)showToast(I18n.t("modal.restart_mo2"),"warning",8000);
         this.render();
       });
-      document.getElementById("sep-color-clear").addEventListener("click",()=>{
-        const colors=this.loadSepColors();
+      document.getElementById("sep-color-clear").addEventListener("click",async()=>{
         if(!this._editingSepName)return;
-        delete colors[this._editingSepName];
+        const sep=this._editingSepName;
+        const colors=this.loadSepColors();
+        delete colors[sep];
         this.saveSepColors(colors);
+        // v6.3.0: quitar el color TAMBIEN del meta.ini del separador
+        // (escribe el QColor invalido, igual que hace MO2)
+        let metaSaved=false;
+        try{
+          const res=await Api.setModMetaColor(sep,null);
+          if(res&&res.meta_saved)metaSaved=true;
+          if(this.mo2Colors)delete this.mo2Colors[sep];
+        }catch(e){
+          showToast(I18n.t("topbar.error")+": "+e.message,"error");
+        }
         modal.classList.add("hidden");
+        if(metaSaved)showToast(I18n.t("modal.restart_mo2"),"warning",8000);
         this.render();
       });
     }
@@ -2088,22 +2923,39 @@ const ModlistTab={filters:{search:"",separator:"",status:"",category:"",tags:""}
     }
     // Boton de carpeta
     const folderBtn=`<td style="text-align:center;width:40px;"><button type="button" class="btn btn-sm modlist-folder-btn" data-modname="${escapeHtml(m.name)}" title="Abrir carpeta" style="padding:2px 4px;font-size:11px;">📂</button></td>`;
-    return `<tr class="${cls}" data-modname="${escapeHtml(m.name)}"${draggable}${rowStyle}><td class="col-status">${statusContent}</td><td class="col-priority">${priorityHtml}</td>${tradCellHtml}<td class="col-name editable">${escapeHtml(m.display_name||m.name)}${badge}</td><td class="col-category editable">${escapeHtml(cat)}</td><td class="col-version">${escapeHtml(m.version||"")}</td><td class="col-comment">${escapeHtml(m.comment||"")}</td><td class="col-comment2 editable">${escapeHtml(m.comment2||"")}</td><td class="col-link">${linkHtml}</td>${folderBtn}</tr>`;
+    // v6.3.0: punto de color MO2 (meta.ini) en SU propia columna, entre
+    // Version y Comentario MO2 (columna pequena, solo el circulo)
+    // v6.3.1: el tooltip muestra el nombre (significado) asignado al color,
+    // o "No definido" si el usuario todavia no le puso nombre.
+    const mo2c=this.mo2Colors&&this.mo2Colors[m.name];
+    const mo2Name=(this.colorMeanings&&this.colorMeanings[mo2c])||I18n.t("modlist.color_no_name");
+    const mo2Dot=mo2c?`<span class="mo2-color-dot" style="background:${mo2c};" title="${I18n.t("modlist.mo2_color")}: ${mo2c} — ${escapeHtml(mo2Name)}"></span>`:"";
+    const mo2Cell=`<td class="col-mo2color">${mo2Dot}</td>`;
+    return `<tr class="${cls}" data-modname="${escapeHtml(m.name)}"${draggable}${rowStyle}><td class="col-status">${statusContent}</td><td class="col-priority">${priorityHtml}</td>${tradCellHtml}<td class="col-name editable">${escapeHtml(m.display_name||m.name)}${badge}</td><td class="col-category editable">${escapeHtml(cat)}</td><td class="col-version">${escapeHtml(m.version||"")}</td>${mo2Cell}<td class="col-comment">${escapeHtml(m.comment||"")}</td><td class="col-comment2 editable">${escapeHtml(m.comment2||"")}</td><td class="col-link">${linkHtml}</td>${folderBtn}</tr>`;
   },
   renderSeparatorHtml(sec,sepColors){
     // Devuelve el HTML de una fila de separador (sin event listeners - usa event delegation)
     const sep=sec.separator;
     const cls="sep-row"+(sec.collapsed?" collapsed":"");
-    const sepColor=sepColors[sep.name];
+    // v6.3.0: el color del separador es el de SU meta.ini (color=, igual que
+    // MO2). Si el separador no tiene color en MO2, se usa como herencia el
+    // color local (localStorage) guardado con el boton de color del plugin.
+    const metaColor=this.mo2Colors&&this.mo2Colors[sep.name];
+    const legacyColor=sepColors[sep.name];
     let styleAttr="";
-    if(sepColor&&sepColor.color){
-      const textColor=this.autoTextColor(sepColor.color);
-      styleAttr=` style="--sep-bg:${sepColor.color};--sep-text:${textColor};"`;
+    if(metaColor){
+      styleAttr=` style="--sep-bg:${metaColor};--sep-text:${this.autoTextColor(metaColor)};"`;
+    }else if(legacyColor&&legacyColor.color){
+      styleAttr=` style="--sep-bg:${legacyColor.color};--sep-text:${this.autoTextColor(legacyColor.color)};"`;
     }
-    const sepComment=sep.comment?` <span style="opacity:0.7;font-weight:400;font-size:12px;">— ${escapeHtml(sep.comment)}</span>`:"";
+    // v6.3.0: el texto junto al separador prioriza la nota (notes=, comentario
+    // personal) y usa el comentario MO2 (comments=) si no hay nota
+    const sepNote=sep.comment2||sep.comment||"";
+    const sepComment=sepNote?` <span style="opacity:0.7;font-weight:400;font-size:12px;">— ${escapeHtml(sepNote)}</span>`:"";
     const colorBtn=`<button type="button" class="sep-color-btn" data-sep-name="${escapeHtml(sep.name)}" title="${I18n.t("modlist.sep_color")}">🎨</button>`;
-    // Colspan: 8 columnas base + 1 (Trad si extension) + 1 (carpeta) = 9 o 10
-    const colspan=window.Extensions?10:9;
+    // Colspan: 9 columnas base (+1 Trad si extension, ya incluida en la base)
+    // + 1 carpeta = 10 o 11 (v6.3.0: +1 por la columna dedicada de color MO2)
+    const colspan=window.Extensions?11:10;
     return `<tr class="${cls}" data-modname="${escapeHtml(sep.name)}" draggable="true"${styleAttr}><td colspan="${colspan}">${colorBtn}<span class="sep-toggle">${sec.collapsed?"▶":"▼"}</span> ${escapeHtml(sep.display_name||sep.name)}${sepComment}</td></tr>`;
   },
   matchFilters(m){
@@ -2150,6 +3002,29 @@ const ModlistTab={filters:{search:"",separator:"",status:"",category:"",tags:""}
     document.getElementById("mod-modal-link").value=m.link_override||m.link||"";
     document.getElementById("mod-modal-comment").value=m.comment||"";
     document.getElementById("mod-modal-comment2").value=m.comment2||"";
+    // v6.3.0: color MO2 actual. undefined = aun no cargado (no se enviara);
+    // mientras llega la respuesta se muestra el color de la lista de puntos.
+    this._metaColor=undefined;
+    this._renderColorPresets();
+    this._metaColor=(this.mo2Colors&&this.mo2Colors[m.name])||null;
+    this._applyModalColor();
+    // Cargar el estado REAL del meta.ini (comentario, nota y color): la DB
+    // interna puede estar desactualizada si el usuario edito en MO2 y solo
+    // hubo light_sync. Si el mod no tiene meta.ini, se queda con lo de la DB.
+    Api.getModMeta(m.name).then(meta=>{
+      if(this.editingMod!==m)return; // cerro el modal o cambio de mod
+      if(meta&&meta.has_meta){
+        document.getElementById("mod-modal-comment").value=meta.comments||"";
+        // v6.3.0: Comentario Personal = nota (notes=) del meta.ini. Solo se
+        // reemplaza el valor si el meta.ini TIENE la clave notes; si no la
+        // tiene, se conserva el valor heredado del plugin (memory.json).
+        if(meta.notes!==null&&meta.notes!==undefined){
+          document.getElementById("mod-modal-comment2").value=meta.notes;
+        }
+        this._metaColor=meta.color||null;
+        this._applyModalColor();
+      }
+    }).catch(()=>{});
     const currentTags=(m.tags||[]).slice();
     document.getElementById("mod-modal-tags").value=currentTags.join(", ");
     // Llenar selector de etiquetas existentes
@@ -2187,6 +3062,7 @@ const ModlistTab={filters:{search:"",separator:"",status:"",category:"",tags:""}
   closeModal(){document.getElementById("mod-modal").classList.add("hidden");this.editingMod=null;},
   async saveMod(){
     if(!this.editingMod)return;
+    const name=this.editingMod.name;
     const o={
       category:document.getElementById("mod-modal-category").value,
       comment:document.getElementById("mod-modal-comment").value,
@@ -2194,7 +3070,43 @@ const ModlistTab={filters:{search:"",separator:"",status:"",category:"",tags:""}
       link_override:document.getElementById("mod-modal-link").value,
       tags:document.getElementById("mod-modal-tags").value.split(",").map(s=>s.trim()).filter(Boolean)
     };
-    try{await Api.updateMod(this.editingMod.name,o);showToast(I18n.t("modal.saved_ok"),"success");this.closeModal();await this.refresh();}catch(e){showToast(I18n.t("topbar.error")+": "+e.message,"error");}
+    // v6.3.0: color MO2 seleccionado (undefined = no se pudo cargar el estado
+    // real del meta.ini -> no tocarlo; null = sin color; "#rrggbb" = color)
+    const metaColor=this._metaColor;
+    try{
+      let metaChanged=false;
+      const res=await Api.updateMod(name,o);
+      // v6.3.0: meta_saved = comentario MO2 (comments=), meta2_saved = nota
+      // (notes=). Si cualquiera de los dos se escribio en meta.ini, MO2 debe
+      // reiniciarse para ver los cambios.
+      if(res&&(res.meta_saved||res.meta2_saved))metaChanged=true;
+      // Guardar el color en meta.ini solo si se cargo el estado y cambio
+      if(metaColor!==undefined){
+        const cur=(this.mo2Colors&&this.mo2Colors[name])||null;
+        if((metaColor||null)!==(cur||null)){
+          const cres=await Api.setModMetaColor(name,
+            metaColor?[parseInt(metaColor.slice(1,3),16),parseInt(metaColor.slice(3,5),16),parseInt(metaColor.slice(5,7),16)]:null);
+          if(cres&&cres.meta_saved)metaChanged=true;
+          if(!this.mo2Colors)this.mo2Colors={};
+          if(metaColor)this.mo2Colors[name]=metaColor;else delete this.mo2Colors[name];
+        }
+      }
+      this.closeModal();
+      // Notificacion: si algo se escribio en meta.ini, MO2 debe reiniciarse
+      // para ver los cambios (comentarios y colores no se recargan en vivo).
+      if(metaChanged){
+        showToast(I18n.t("modal.restart_mo2"),"warning",8000);
+      }else{
+        showToast(I18n.t("modal.saved_ok"),"success");
+      }
+      // El hash de estado no incluye los colores: re-renderizar siempre que
+      // cambio el mapa de colores para que los puntos se actualicen al instante.
+      if(metaColor!==undefined&&this.lastState)this.render();
+      // v6.3.1: refresh forzado — el comentario y las notas editados deben
+      // verse EN LA LISTA inmediatamente al guardar (antes la tabla no se
+      // re-dibujaba porque el hash no detectaba ese tipo de cambio).
+      await this.refresh(true);
+    }catch(e){showToast(I18n.t("topbar.error")+": "+e.message,"error");}
   },
   async reorderMods(draggedName,targetName){
     // Construir nueva lista de nombres en orden: mover dragged antes de target
@@ -2207,8 +3119,13 @@ const ModlistTab={filters:{search:"",separator:"",status:"",category:"",tags:""}
       names.push(m.name);
     }
     try{
-      await Api.reorderMods(names);
+      const d=await Api.reorderMods(names);
       showToast(I18n.t("modlist.reordered"),"success");
+      // v6.3.2: avisar si no se pudo escribir modlist.txt (MO2 no
+      // reflejar el movimiento al refrescar)
+      if(d&&d.modlist_txt_updated===false){
+        showToast(I18n.t("modlist.modlist_txt_error").replace("{error}",d.modlist_txt_error||"?"),"warning");
+      }
       await this.refresh();
     }catch(e){showToast(I18n.t("topbar.error")+": "+e.message,"error");}
   },
@@ -2237,7 +3154,11 @@ const ImportExportTab={
       }else{
         const s=await Api.getState();
         const memory=await Api.getMemory();
-        data={type:"modlist",created_at:new Date().toISOString(),profile:s.profile,database:{mods:s.mods},memory:memory};
+        // v6.3.0: incluir colores MO2 de los mods + significados
+        const colors=await Api.getModColors();
+        let colorMeanings={};
+        try{const md=await Api.getColorMeanings();colorMeanings=(md&&md.meanings)||{};}catch(e){}
+        data={type:"modlist",created_at:new Date().toISOString(),profile:s.profile,database:{mods:s.mods},memory:memory,colors:colors,color_meanings:colorMeanings};
       }
       downloadTextFile(`${name}.json`,JSON.stringify(data,null,2),"application/json");
       showToast(I18n.t("io.exported"),"success");
@@ -2318,10 +3239,32 @@ const ImportExportTab={
           result.textContent=I18n.t("io.import_cancelled");
           return;
         }
-        await Api.restoreFromJson(db,{restore_memory:restoreComments,memory:data.memory||{}});await new Promise(r=>setTimeout(r,300));
+        // v6.3.0: colores MO2 + significados incluidos en el JSON exportado
+        const opts={restore_memory:restoreComments,memory:data.memory||{},colors:data.colors||{},color_meanings:data.color_meanings||{}};
+        const hasColors=(data.colors&&Object.keys(data.colors).length>0)||(data.color_meanings&&Object.keys(data.color_meanings).length>0);
+        if(hasColors){
+          opts.restore_colors=confirm(I18n.t("io.restore_colors"));
+        }
+        let r=null;
+        try{
+          // v6.3.1: la importacion tambien reescribe comments=/notes= (y
+          // colores si aplica) en los meta.ini de los mods existentes
+          showLoading(I18n.t("backups.restoring_meta"));
+          r=await Api.restoreFromJson(data.database,opts);
+          hideLoading();
+        }catch(e2){hideLoading();throw e2;}
+        await new Promise(r2=>setTimeout(r2,300));
         result.style.color="var(--green)";
         result.textContent=I18n.t("io.imported_count")+": "+db.mods.length;
-        await ModlistTab.refresh();
+        if(r&&r.meta_touched>0){
+          showToast(I18n.t("backups.meta_texts_restored").replace("{n}",r.meta_touched),"warning",8000);
+        }
+        if(r&&r.colors_updated>0){
+          showToast(I18n.t("backups.colors_restored").replace("{n}",r.colors_updated),"warning",8000);
+        }
+        ModlistTab.colorMeanings={};
+        await ModlistTab.loadColorMeanings();
+        await ModlistTab.refresh(true);
         showToast(I18n.t("io.imported_ok"),"success");
       }else{
         result.style.color="var(--red)";
@@ -2511,18 +3454,28 @@ const BackupsTab={
         const tbl=document.createElement("table");
         tbl.className="mod-table";
         tbl.style.width="100%";
-        tbl.innerHTML=`<thead><tr><th class="col-status">${I18n.t("modlist.col_status")}</th><th class="col-priority">${I18n.t("modlist.col_order")}</th><th class="col-name">${I18n.t("modlist.col_name")}</th><th class="col-category">${I18n.t("modlist.col_category")}</th><th class="col-version">${I18n.t("modlist.col_version")}</th><th class="col-comment">${I18n.t("modlist.col_comment")}</th><th class="col-comment2">${I18n.t("modlist.col_comment2")}</th><th class="col-link">${I18n.t("modlist.col_link")}</th></tr></thead>`;
+        tbl.innerHTML=`<thead><tr><th class="col-status">${I18n.t("modlist.col_status")}</th><th class="col-priority">${I18n.t("modlist.col_order")}</th><th class="col-name">${I18n.t("modlist.col_name")}</th><th class="col-category">${I18n.t("modlist.col_category")}</th><th class="col-version">${I18n.t("modlist.col_version")}</th><th class="col-mo2color" title="${I18n.t("modlist.col_mo2color_title")}">${I18n.t("modlist.col_mo2color")}</th><th class="col-comment">${I18n.t("modlist.col_comment")}</th><th class="col-comment2">${I18n.t("modlist.col_comment2")}</th><th class="col-link">${I18n.t("modlist.col_link")}</th></tr></thead>`;
         const tb=document.createElement("tbody");
+        // v6.3.1: columna de color MO2 del respaldo (data.colors). El tooltip
+        // muestra el nombre del color o "No definido".
+        const bakColors2=(data.colors&&typeof data.colors==="object")?data.colors:{};
+        const meanings2=(window.ModlistTab&&ModlistTab.colorMeanings)||{};
+        const bakColorCell=(name)=>{
+          const hex=bakColors2[name];
+          if(!hex)return `<td style="width:26px;"></td>`;
+          const nm=meanings2[hex]||I18n.t("modlist.color_no_name");
+          return `<td style="text-align:center;width:26px;"><span class="mo2-color-dot" style="background:${hex};" title="${I18n.t("modlist.mo2_color")}: ${hex} — ${escapeHtml(nm)}"></span></td>`;
+        };
         for(const m of mods){
           const tr=document.createElement("tr");
           if(m.is_separator){
             tr.className="sep-row";
-            tr.innerHTML=`<td colspan="8"><span class="sep-toggle">▼</span> ${escapeHtml(m.display_name||m.name)}</td>`;
+            tr.innerHTML=`<td colspan="9"><span class="sep-toggle">▼</span> ${escapeHtml(m.display_name||m.name)}</td>`;
           }else{
             if(m.deleted_from_disk)tr.className="missing";
             const link=m.link_override||m.link||"";
             const linkHtml=link?`<a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="mod-link">Abrir</a>`:"";
-            tr.innerHTML=`<td class="col-status ${m.active?"status-on":"status-off"}">${m.active?"X":"O"}</td><td class="col-priority">${m.priority!=null?m.priority:"—"}</td><td class="col-name">${escapeHtml(m.display_name||m.name)}</td><td class="col-category">${escapeHtml(m.category||"")}</td><td class="col-version">${escapeHtml(m.version||"")}</td><td class="col-comment">${escapeHtml(m.comment||"")}</td><td class="col-comment2">${escapeHtml(m.comment2||"")}</td><td class="col-link">${linkHtml}</td>`;
+            tr.innerHTML=`<td class="col-status ${m.active?"status-on":"status-off"}">${m.active?"X":"O"}</td><td class="col-priority">${m.priority!=null?m.priority:"—"}</td><td class="col-name">${escapeHtml(m.display_name||m.name)}</td><td class="col-category">${escapeHtml(m.category||"")}</td><td class="col-version">${escapeHtml(m.version||"")}</td>${bakColorCell(m.name)}<td class="col-comment">${escapeHtml(m.comment||"")}</td><td class="col-comment2">${escapeHtml(m.comment2||"")}</td><td class="col-link">${linkHtml}</td>`;
           }
           tb.appendChild(tr);
         }
@@ -2632,16 +3585,28 @@ const BackupsTab={
         // Maps por nombre para comparar versiones
         const curVersions={};for(const m of curMods){curVersions[m.name]=m.version||"";}
         const bakVersions={};for(const m of bakMods){bakVersions[m.name]=m.version||"";}
+        // v6.3.1: columna de color MO2 en la comparacion — muestra el color
+        // de cada mod en el estado actual y el que tenia en el respaldo
+        // (incluido en el respaldo desde v6.3.0). El tooltip muestra el
+        // nombre del color o "No definido".
+        let curColors={},colorMeanings={};
+        try{curColors=await Api.getModColors()||{};}catch(e){}
+        try{const md=await Api.getColorMeanings();colorMeanings=(md&&md.meanings)||{};}catch(e){}
+        const bakColors=(data.colors&&typeof data.colors==="object")?data.colors:{};
+        const colorTip=(hex)=>`${I18n.t("modlist.mo2_color")}: ${hex} — ${escapeHtml(colorMeanings[hex]||I18n.t("modlist.color_no_name"))}`;
+        const colorCellHtml=(hex)=>hex
+          ?`<td style="text-align:center;width:26px;"><span class="mo2-color-dot" style="background:${hex};" title="${colorTip(hex)}"></span></td>`
+          :`<td style="width:26px;"></td>`;
         const buildModTable=(mods,otherNames,isCurrent)=>{
           const tbl=document.createElement("table");
           tbl.className="mod-table";tbl.style.width="100%";tbl.style.fontSize="12px";
-          tbl.innerHTML=`<thead><tr><th class="col-status">${I18n.t("modlist.col_status")}</th><th class="col-priority">${I18n.t("modlist.col_order")}</th><th class="col-name">${I18n.t("modlist.col_name")}</th><th class="col-version">${I18n.t("modlist.col_version")}</th><th class="col-comment">${I18n.t("modlist.col_comment")}</th></tr></thead>`;
+          tbl.innerHTML=`<thead><tr><th class="col-status">${I18n.t("modlist.col_status")}</th><th class="col-priority">${I18n.t("modlist.col_order")}</th><th class="col-name">${I18n.t("modlist.col_name")}</th><th class="col-version">${I18n.t("modlist.col_version")}</th><th class="col-mo2color" title="${I18n.t("modlist.col_mo2color_title")}">${I18n.t("modlist.col_mo2color")}</th><th class="col-comment">${I18n.t("modlist.col_comment")}</th></tr></thead>`;
           const tb=document.createElement("tbody");
           for(const m of mods){
             const tr=document.createElement("tr");
             if(m.is_separator){
               tr.className="sep-row";
-              tr.innerHTML=`<td colspan="5"><span class="sep-toggle">▼</span> ${escapeHtml(m.display_name||m.name)}</td>`;
+              tr.innerHTML=`<td colspan="6"><span class="sep-toggle">▼</span> ${escapeHtml(m.display_name||m.name)}</td>`;
             }else{
               // Prioridad 1: si esta marcado como deleted_from_disk en la actual -> rojo
               if(isCurrent&&m.deleted_from_disk){
@@ -2668,7 +3633,8 @@ const BackupsTab={
                   versionTitle=` title="${I18n.t("backups.version_diff")} ${escapeHtml(otherVer)}"`;
                 }
               }
-              tr.innerHTML=`<td class="col-status ${m.active?"status-on":"status-off"}">${m.active?"X":"O"}</td><td class="col-priority">${m.priority!=null?m.priority:"—"}</td><td class="col-name">${escapeHtml(m.display_name||m.name)}</td><td class="col-version" style="${versionStyle}"${versionTitle}>${escapeHtml(m.version||"")}</td><td class="col-comment">${escapeHtml(m.comment||"")}</td>`;
+              const cHex=isCurrent?(curColors[m.name]||""):(bakColors[m.name]||"");
+              tr.innerHTML=`<td class="col-status ${m.active?"status-on":"status-off"}">${m.active?"X":"O"}</td><td class="col-priority">${m.priority!=null?m.priority:"—"}</td><td class="col-name">${escapeHtml(m.display_name||m.name)}</td><td class="col-version" style="${versionStyle}"${versionTitle}>${escapeHtml(m.version||"")}</td>${colorCellHtml(cHex)}<td class="col-comment">${escapeHtml(m.comment||"")}</td>`;
             }
             tb.appendChild(tr);
           }
@@ -2722,8 +3688,9 @@ const BackupsTab={
   },
   async restore(file){
     let backupType="modlist";
+    let data=null;
     try{
-      const data=await Api.getBackup(file);
+      data=await Api.getBackup(file);
       backupType=data.type||"modlist";
     }catch(e){}
 
@@ -2739,18 +3706,37 @@ const BackupsTab={
         // Restaurar database + overrides del respaldo
         opts={restore_database:true,restore_memory:true};
       }
+      // v6.3.0: restaurar colores MO2 + significados (reescribe meta.ini)
+      const hasColors=data&&((data.colors&&Object.keys(data.colors).length>0)||(data.color_meanings&&Object.keys(data.color_meanings).length>0));
+      if(hasColors){
+        opts.restore_colors=confirm(I18n.t("backups.restore_colors"));
+      }
     }else{
       if(!confirm(I18n.t("backups.confirm_restore")))return;
     }
     try{
-      const r=await Api.restoreBackup(file,opts);await new Promise(r=>setTimeout(r,300));
+      // v6.3.1: la restauracion puede reescribir los meta.ini (comentarios,
+      // notas y/o colores de cientos de mods): mostrar overlay de carga
+      const willRewriteMeta=opts.restore_database||opts.restore_colors;
+      if(willRewriteMeta)showLoading(I18n.t("backups.restoring_meta"));
+      const r=await Api.restoreBackup(file,opts);
+      hideLoading();
+      await new Promise(r=>setTimeout(r,300));
       showToast(I18n.t("backups.restored"),"success");
+      if(r&&r.meta_touched>0){
+        showToast(I18n.t("backups.meta_texts_restored").replace("{n}",r.meta_touched),"warning",8000);
+      }
+      if(r&&r.colors_updated>0){
+        showToast(I18n.t("backups.colors_restored").replace("{n}",r.colors_updated),"warning",8000);
+      }
       if(r.type==="nemesis"){
         if(NemesisTab.data)await NemesisTab.refresh();
       }else{
-        await ModlistTab.refresh();
+        ModlistTab.colorMeanings={}; // recargar significados restaurados
+        await ModlistTab.loadColorMeanings();
+        await ModlistTab.refresh(true);
       }
-    }catch(e){showToast(I18n.t("topbar.error")+": "+e.message,"error");}
+    }catch(e){hideLoading();showToast(I18n.t("topbar.error")+": "+e.message,"error");}
   },
   async delete(file){
     if(!confirm(I18n.t("backups.confirm_delete")))return;
@@ -3789,15 +4775,217 @@ const PluginsTab={
 };
 window.PluginsTab=PluginsTab;
 
+// ==================== tabs/duplicates.js (v6.2.0) ====================
+// Pestana Duplicados: archivos con la misma ruta relativa presentes en
+// 2+ mods activos. El escaneo es MANUAL (boton "Escanear"): recorrer todas
+// las carpetas de mods puede tardar en listas grandes, por lo que NO se
+// auto-escanea al entrar en la pestana (solo se re-renderiza el cache).
+const DuplicatesTab={
+  data:null,search:"",ext:"",
+
+  init(){
+    // Boton Escanear: dispara el escaneo en el servidor.
+    document.getElementById("btn-dup-scan").addEventListener("click",()=>this.scan());
+    // Buscador con debounce (archivo o mod).
+    document.getElementById("dup-search").addEventListener("input",debounce(e=>{
+      this.search=(e.target.value||"").toLowerCase();
+      this.render();
+    },200));
+    // v7.0.0: filtro por extension de archivo.
+    document.getElementById("dup-ext").addEventListener("change",e=>{
+      this.ext=e.target.value||"";
+      this.render();
+    });
+  },
+
+  // v7.0.0: extension de un archivo (".esp") o null si no tiene (un dotfile
+  // como ".gitignore" cuenta como "sin extension").
+  _extOf(path){
+    const b=(path||"").split("/").pop();
+    const i=b.lastIndexOf(".");
+    if(i<=0)return null;
+    return b.slice(i).toLowerCase();
+  },
+
+  // v7.0.0: reconstruye el dropdown de extensiones a partir del ultimo
+  // escaneo: una opcion por extension presente entre los duplicados, con el
+  // numero de archivos que la usan. Mantiene la seleccion si sigue existiendo.
+  _buildExtOptions(){
+    const sel=document.getElementById("dup-ext");
+    if(!sel)return;
+    const prev=sel.value;
+    const counts={};
+    ((this.data&&this.data.groups)||[]).forEach(g=>{
+      const e=this._extOf(g.path)||"(none)";
+      counts[e]=(counts[e]||0)+1;
+    });
+    let html=`<option value="">${I18n.t("dup.ext_filter")}</option>`;
+    Object.keys(counts)
+      .sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b))
+      .forEach(e=>{
+        const label=(e==="(none)")?I18n.t("dup.ext_none"):e;
+        html+=`<option value="${escapeHtml(e)}">${escapeHtml(label)} (${counts[e]})</option>`;
+      });
+    sel.innerHTML=html;
+    // Mantener la extension seleccionada si todavia existe tras el reescaneo.
+    const ok=Array.from(sel.options).some(o=>o.value===prev);
+    sel.value=ok?prev:"";
+    this.ext=ok?prev:"";
+  },
+
+  async scan(){
+    const btn=document.getElementById("btn-dup-scan");
+    const old=btn.textContent;
+    btn.textContent=I18n.t("dup.scanning");
+    btn.disabled=true;
+    const tb=document.getElementById("dup-tbody");
+    tb.innerHTML=`<tr><td colspan="6" style="text-align:center;color:var(--accent);padding:30px;">${I18n.t("dup.scanning")}</td></tr>`;
+    try{
+      const r=await fetch("/api/scan_duplicates");
+      const d=await r.json();
+      if(!d.ok)throw new Error(d.error);
+      this.data=d.data;
+      this._buildExtOptions();
+      this.render();
+      showToast(I18n.t("dup.scan_done").replace("{n}",this.data.stats.files),"success");
+    }catch(e){
+      showToast(I18n.t("topbar.error")+": "+e.message,"error");
+      tb.innerHTML="";
+    }
+    btn.textContent=old;
+    btn.disabled=false;
+  },
+
+  render(){
+    const tb=document.getElementById("dup-tbody");
+    // Sin datos todavia: mostrar hint de escaneo.
+    if(!this.data){
+      tb.innerHTML=`<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">${I18n.t("dup.scan_hint")}</td></tr>`;
+      return;
+    }
+    // v7.0.0: las stats reflejan los grupos VISIBLES (con el filtro de
+    // extension y la busqueda aplicados); sin filtros coinciden con los
+    // totales del escaneo.
+    let groups=this.data.groups||[];
+    // Filtro por extension (v7.0.0): "(none)" agrupa a los archivos sin
+    // extension.
+    if(this.ext){
+      groups=groups.filter(g=>{
+        const e=this._extOf(g.path);
+        return this.ext==="(none)"?e===null:e===this.ext;
+      });
+    }
+    // Filtrar por busqueda (archivo o mod).
+    const q=this.search;
+    if(q){
+      groups=groups.filter(g=>{
+        const hay=((g.path||"")+" "+(g.rows||[]).map(r=>r.mod).join(" ")).toLowerCase();
+        return hay.includes(q);
+      });
+    }
+    let shadowedVis=0;
+    const modsVis=new Set();
+    groups.forEach(g=>{
+      shadowedVis+=Math.max(0,(g.copies||1)-1);
+      (g.rows||[]).forEach(r=>modsVis.add(r.mod));
+    });
+    document.getElementById("stat-dup-files").textContent=groups.length;
+    document.getElementById("stat-dup-shadowed").textContent=shadowedVis;
+    document.getElementById("stat-dup-mods").textContent=modsVis.size;
+    document.getElementById("dup-count").textContent=I18n.t("dup.count").replace("{n}",groups.length);
+    if(!groups.length){
+      tb.innerHTML=`<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">${I18n.t((this.data.groups||[]).length===0?"dup.empty":"dup.no_match")}</td></tr>`;
+      return;
+    }
+    // Guardar los grupos visibles: los botones "Abrir" pasan indices
+    // (gi, ri) en el onclick, sin incrustar rutas absolutas (con posibles
+    // comillas/espacios) en el HTML.
+    this._vis=groups;
+    let html="";
+    groups.forEach((g,gi)=>{
+      (g.rows||[]).forEach((r,ri)=>{
+        const first=(ri===0);
+        // Archivo: la ruta completa en la primera fila del grupo (que es la
+        // copia GANADORA); el resto muestran un indicador con la ruta en el
+        // tooltip.
+        const fileCell=first
+          ?`<span class="dup-file">${escapeHtml(g.path)}</span> <span class="dup-copies" title="${escapeHtml(I18n.t("dup.copies_tooltip").replace("{n}",g.copies))}">×${g.copies}</span>`
+          :`<span style="color:var(--text-dim);cursor:help;" title="${escapeHtml(g.path)}">↳</span>`;
+        // Prioridad: numero de la columna izquierda de MO2; Overwrite no
+        // tiene numero (esta por encima de todos).
+        const prioCell=(r.priority==null)
+          ?`<span class="state-chip" style="border-color:var(--orange);color:var(--orange);">${escapeHtml(I18n.t("dup.priority_top"))}</span>`
+          :String(r.priority);
+        const sizeCell=formatBytes(r.size||0);
+        // Estado: aplicada (la que el juego lee) o sombreada.
+        const stHtml=r.winner
+          ?`<span class="state-chip" style="border-color:var(--green);color:var(--green);" title="${escapeHtml(I18n.t("dup.winner_tt"))}">✓ ${escapeHtml(I18n.t("dup.state_winner"))}</span>`
+          :`<span class="state-chip" style="border-color:var(--border);color:var(--text-muted);" title="${escapeHtml(I18n.t("dup.shadowed_tt"))}">${escapeHtml(I18n.t("dup.state_shadowed"))}</span>`;
+        // Boton "Abrir ubicacion": cada copia vive en la carpeta de un mod
+        // distinto; el servidor valida la ruta contra el inventario del
+        // ultimo escaneo.
+        const openBtn=(r.path)
+          ?`<button class="btn btn-sm" title="${escapeHtml(I18n.t("dup.open_tt"))}" onclick="DuplicatesTab.openLocation(${gi},${ri})">📂</button>`
+          :"";
+        html+=`<tr${r.winner?' class="dup-winner"':''}>
+          <td class="col-dup-file">${fileCell}</td>
+          <td><span class="mini-mod" title="${escapeHtml(r.mod||"")}">${escapeHtml(r.mod||"?")}</span></td>
+          <td class="col-dup-prio">${prioCell}</td>
+          <td class="col-dup-size">${sizeCell}</td>
+          <td class="col-dup-state">${stHtml}</td>
+          <td class="col-dup-open">${openBtn}</td>
+        </tr>`;
+      });
+    });
+    tb.innerHTML=html;
+  },
+
+  async openLocation(gi,ri){
+    // Abrir en el explorador la ubicacion de ESTA copia (la ganadora o
+    // cualquiera de las sombreadas). Por indice: nunca se incrusta la ruta
+    // absoluta en el onclick.
+    const g=this._vis&&this._vis[gi];
+    const r=g&&(g.rows||[])[ri];
+    if(!r||!r.path)return;
+    try{
+      const resp=await fetch("/api/dup_open_location",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({path:r.path})
+      });
+      const d=await resp.json();
+      if(!d.ok)throw new Error(d.error);
+    }catch(e){showToast(I18n.t("topbar.error")+": "+e.message,"error");}
+  },
+};
+window.DuplicatesTab=DuplicatesTab;
+
 // ==================== app.js ====================
 const App={pollMs:3000,pollTimer:null,
   async init(){
     await I18n.init();
-    ModlistTab.init();DeletedTab.init();VersionsTab.init();ImportExportTab.init();NemesisTab.init();BackupsTab.init();PluginsTab.init();
+    ModlistTab.init();DeletedTab.init();VersionsTab.init();ImportExportTab.init();NemesisTab.init();BackupsTab.init();PluginsTab.init();DuplicatesTab.init();
     // Inicializar extensiones si existen
     if(window.Extensions&&Extensions.init)Extensions.init();
     document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>this.switchTab(b.dataset.tab)));
-    document.getElementById("btn-refresh").addEventListener("click",()=>this.refreshAll());
+    document.getElementById("btn-refresh").addEventListener("click",async()=>{
+      // v6.3.0: "Actualizar" hace una sincronizacion completa con MO2:
+      // relee modlist.txt y el meta.ini de cada mod/separador (comentarios,
+      // notas y colores editados en MO2 se reflejan en el plugin). El cache
+      // interno por mtime+size hace que las llamadas repetidas sean rapidas.
+      const btn=document.getElementById("btn-refresh");
+      if(btn.disabled)return;
+      btn.disabled=true;
+      try{
+        await Api.refreshFromMo2();
+        await this.refreshAll();
+      }catch(e){
+        showToast(I18n.t("topbar.error")+": "+e.message,"error");
+        try{await this.refreshAll();}catch(_e){}
+      }finally{
+        btn.disabled=false;
+      }
+    });
     document.getElementById("refresh-toggle").addEventListener("click",()=>this.togglePause());
     // Dropdown de perfiles: cambiar de perfil al seleccionar
     document.getElementById("profile-select").addEventListener("change",async(e)=>{
@@ -3910,6 +5098,9 @@ const App={pollMs:3000,pollTimer:null,
     if(n==="versions"&&!VersionsTab.data)VersionsTab.refresh();
     if(n==="versions"&&window.VersionsUpdatedTab&&VersionsTab.activeSubtab==="updated"&&VersionsUpdatedTab.refresh)VersionsUpdatedTab.refresh();
     if(n==="plugins")PluginsTab.refresh();  // refresh() usa cache si _loaded=true
+    // Duplicados: NO auto-escanear (el escaneo es manual). Solo re-renderizar
+    // el cache existente; si nunca se escaneo, render() muestra el hint.
+    if(n==="duplicates")DuplicatesTab.render();
     // Notificar a extensiones del cambio de pestana
     if(window.Extensions&&Extensions.switchTab)Extensions.switchTab(n);
   },
@@ -4071,6 +5262,562 @@ def clean_sep_name(name: str) -> str:
     # Limpiar cualquier _separator restante en el medio
     display = display.replace("_separator", "")
     return display.strip()
+
+
+# ==================== MO2 meta.ini codec (Qt5 compatible) ====================
+# MO2 lee y escribe meta.ini con QSettings(IniFormat). Para que MO2 lea
+# correctamente lo que este plugin escribe (y viceversa) hay que replicar el
+# formato de Qt5 exactamente:
+#
+# 1) QColor: QSettings lo guarda como "@Variant(...)" con los bytes del
+#    QDataStream (version Qt_4_0, la que usa variantToString para @Variant):
+#      [tipo: 00 00 00 43][spec: 00|01][alpha u16be][r u16be][g u16be][b u16be][pad u16be]
+#    donde cada canal u16be vale (componente_8bits * 257) y spec=00 (Invalid)
+#    significa "sin color". Verificado byte a byte contra muestras reales de
+#    meta.ini y contra PyQt5 (QSettings IniFormat + QDataStream).
+#
+# 2) Escapado de valores: igual que iniEscapedString() de Qt5 - \0 \a \b \f
+#    \n \r \t \v \" \\ y \xNN (hexadecimal en minusculas, sin ceros a la
+#    izquierda) para todo lo que no sea ASCII imprimible. Regla
+#    "escapeNextIfDigit": tras un escape \xNN o \0, si el siguiente caracter
+#    es un digito hexadecimal TAMBIEN se escapa (el lector de Qt consume los
+#    hexadecimales de forma voraz); la regla se propaga en cascada.
+#
+# 3) Comillas: los valores de texto se escriben SIEMPRE entre comillas
+#    dobles (el lector de Qt acepta ambos formatos y asi se evitan problemas
+#    con espacios iniciales/finales, comas, '=' y ';'). El valor @Variant
+#    queda sin comillas, igual que lo escribe MO2.
+#
+# 4) Lectura: replica iniUnescapedStringList() (escapes cortos, \x voraz,
+#    octales, comillas) y stringToVariant() (@@x -> x, @String(x) -> x,
+#    @Invalid() -> vacio) tal como los lee MO2.
+
+_QT_HEX_CHARS = set("0123456789abcdefABCDEF")
+
+
+def _qt_escape_units(units):
+    """Escapa una secuencia de enteros (unidades UTF-16 o bytes) igual que
+    QSettingsPrivate::iniEscapedString() de Qt5 sin codec: todo lo que no es
+    ASCII imprimible se escapa. Implementa la regla escapeNextIfDigit con
+    cascada (tras un escape, el siguiente digito hex tambien se escapa)."""
+    out = []
+    escape_next_if_digit = False
+    for ch in units:
+        if escape_next_if_digit and chr(ch) in _QT_HEX_CHARS:
+            # Qt hace 'continue' sin limpiar el flag: la regla se propaga
+            out.append("\\x%x" % ch)
+            continue
+        escape_next_if_digit = False
+        if ch == 0x00:
+            out.append("\\0")
+            escape_next_if_digit = True
+        elif ch == 0x07:
+            out.append("\\a")
+        elif ch == 0x08:
+            out.append("\\b")
+        elif ch == 0x0C:
+            out.append("\\f")
+        elif ch == 0x0A:
+            out.append("\\n")
+        elif ch == 0x0D:
+            out.append("\\r")
+        elif ch == 0x09:
+            out.append("\\t")
+        elif ch == 0x0B:
+            out.append("\\v")
+        elif ch in (0x22, 0x5C):  # " y \
+            out.append("\\" + chr(ch))
+        elif 0x20 <= ch <= 0x7E:
+            out.append(chr(ch))
+        else:
+            out.append("\\x%x" % ch)
+            escape_next_if_digit = True
+    return "".join(out)
+
+
+def _qt_ini_render_value(escaped):
+    """Anade las comillas dobles solo cuando Qt las pondria (variantToString
+    no toca este paso; lo hace iniEscapedString): si el valor escapado
+    contiene ';', ',' o '=', o empieza/termina con espacio. En cualquier otro
+    caso el valor se escribe sin comillas, byte a byte como MO2."""
+    if not escaped:
+        return '""'
+    if (";" in escaped or "," in escaped or "=" in escaped
+            or escaped[0] == " " or escaped[-1] == " "):
+        return '"' + escaped + '"'
+    return escaped
+
+
+def qt_ini_escape_string(text):
+    """Valor listo para meta.ini de un QString: escapado igual que QSettings
+    (variantToString + iniEscapedString). Si el texto empieza con '@', Qt le
+    antepone otra '@' para que el lector no lo interprete como una forma
+    especial (@Variant, @Invalid, ...). El resultado es siempre ASCII puro
+    (todo caracter no ASCII se escapa), seguro ante cualquier codec."""
+    if text is None:
+        text = ""
+    text = text.replace("\x00", "")  # QChar nulo no es representable aqui
+    if not text:
+        return ""  # Qt escribe el valor vacio sin comillas: comments=
+    if text.startswith("@"):
+        text = "@" + text
+    # QString es UTF-16: iterar por unidades (los caracteres astrales se
+    # dividen en pares sustitutos, igual que hace Qt).
+    data = text.encode("utf-16-le")
+    units = struct.unpack("<%dH" % (len(data) // 2), data)
+    return _qt_ini_render_value(_qt_escape_units(units))
+
+
+def qt_ini_unescape_string(raw):
+    """Interpreta un valor de meta.ini igual que el lector de QSettings
+    (iniUnescapedStringList + stringToVariant): soporta valores con o sin
+    comillas, escapes cortos, \\x hex voraz, octales y las formas especiales
+    que empiezan con '@' (@@x -> x, @String(x) -> x, @Invalid() -> vacio,
+    @Variant(...)/@ByteArray(...)/etc. -> vacio, que es lo que ve MO2 al
+    hacer .toString() sobre un QVariant no-texto)."""
+    if raw is None:
+        return ""
+    s = raw.strip(" \t")
+    if not s:
+        return ""
+    out = []
+    i = 0
+    n = len(s)
+    quoted = s.startswith('"')
+    if quoted:
+        i = 1
+    while i < n:
+        c = s[i]
+        if c == '"':
+            # cierre de comillas: Qt ignora el resto de la linea
+            break
+        if c != "\\":
+            out.append(c)
+            i += 1
+            continue
+        i += 1
+        if i >= n:
+            break
+        e = s[i]
+        i += 1
+        if e == "a":
+            out.append("\a")
+        elif e == "b":
+            out.append("\b")
+        elif e == "f":
+            out.append("\f")
+        elif e == "n":
+            out.append("\n")
+        elif e == "r":
+            out.append("\r")
+        elif e == "t":
+            out.append("\t")
+        elif e == "v":
+            out.append("\v")
+        elif e == '"':
+            out.append('"')
+        elif e == "'":
+            out.append("'")
+        elif e == "?":
+            out.append("?")
+        elif e == "\\":
+            out.append("\\")
+        elif e == "x":
+            # hexadecimal voraz (StHexEscape de Qt; trunca a 16 bits)
+            val = 0
+            while i < n and s[i] in "0123456789abcdefABCDEF":
+                val = (val * 16 + int(s[i], 16)) & 0xFFFF
+                i += 1
+            out.append(chr(val))
+        elif "0" <= e <= "7":
+            # octal voraz (StOctEscape de Qt; trunca a 16 bits)
+            val = int(e)
+            while i < n and "0" <= s[i] <= "7":
+                val = (val * 8 + int(s[i])) & 0xFFFF
+                i += 1
+            out.append(chr(val))
+        elif e == "\n":
+            pass  # continuacion de linea (no ocurre en valores de meta.ini)
+        elif e == "\r":
+            if i < n and s[i] == "\n":
+                i += 1
+        else:
+            pass  # caracter tras '\' ignorado (comportamiento de Qt)
+    result = "".join(out)
+    # Reunir pares sustitutos (Qt escribe cada unidad UTF-16 por separado;
+    # p.ej. un emoji queda como \xd83c\xdfa8). Python los quiere como un
+    # unico punto de codigo.
+    try:
+        result = result.encode("utf-16-le", "surrogatepass").decode("utf-16")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        pass
+    if not quoted:
+        # sin comillas: Qt recorta los espacios finales
+        result = result.rstrip(" \t")
+    # Formas especiales que empiezan con '@' (stringToVariant de Qt)
+    if result.startswith("@@"):
+        result = result[1:]
+    elif result.startswith("@String(") and result.endswith(")") and len(result) >= 9:
+        result = result[8:-1]
+    elif result == "@Invalid()":
+        result = ""
+    elif result.startswith("@") and (
+            result.startswith("@Variant(") or result.startswith("@ByteArray(")
+            or result.startswith("@DateTime(") or result.startswith("@Rect(")
+            or result.startswith("@Size(") or result.startswith("@Point(")):
+        # no es un QString: MO2 lo leeria como QVariant no-texto -> vacio
+        result = ""
+    return result
+
+
+def _try_utf8_fixup(s):
+    """Si MO2 escribio el meta.ini con codec UTF-8, los caracteres no-ASCII
+    aparecen como bytes literales que al leerse como latin-1 quedan como
+    mojibake. Intenta repararlos; si no aplica, devuelve el texto tal cual."""
+    if all(ord(c) < 0x80 for c in s):
+        return s
+    try:
+        return s.encode("latin-1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return s
+
+
+def qt_color_variant_value(rgb=None):
+    """Valor para la linea color= de meta.ini. rgb=(r,g,b) con componentes
+    0-255 escribe un color RGB opaco; rgb=None escribe el QColor invalido
+    (sin color), exactamente igual que hace MO2 al quitar el color."""
+    if rgb is None:
+        payload = b"\x00\x00\x00\x43\x00" + b"\xff\xff" + b"\x00\x00" * 4
+    else:
+        r, g, b = (int(v) & 0xFF for v in rgb)
+        payload = b"\x00\x00\x00\x43\x01" + b"\xff\xff"
+        payload += struct.pack(">H", r * 257)
+        payload += struct.pack(">H", g * 257)
+        payload += struct.pack(">H", b * 257)
+        payload += b"\x00\x00"
+    # Las comillas (si el payload escapado contiene ; , =) envuelven TODO el
+    # valor "@Variant(...)", igual que hace iniEscapedString sobre el string
+    # completo que produjo variantToString.
+    return _qt_ini_render_value("@Variant(" + _qt_escape_units(payload) + ")")
+
+
+def qt_parse_color_variant(raw):
+    """Interpreta el valor de la linea color= de meta.ini (tal cual aparece
+    en el archivo). Devuelve (r, g, b) con componentes 0-255, o None si no
+    hay color valido (sin linea, QColor invalido u otros espacios de color)."""
+    if not raw:
+        return None
+    s = raw.strip()
+    if len(s) >= 2 and s.startswith('"') and s.endswith('"'):
+        s = s[1:-1]
+    if not (s.startswith("@Variant(") and s.endswith(")") and len(s) > 10):
+        return None
+    inner = s[len("@Variant("):-1]
+    # desescapar: entre comillas para forzar el modo "quoted" del lector
+    text = qt_ini_unescape_string('"' + inner + '"')
+    try:
+        data = text.encode("latin-1")
+    except UnicodeEncodeError:
+        return None
+    if len(data) < 15 or data[0:4] != b"\x00\x00\x00\x43":
+        return None
+    if data[4] != 0x01:  # 0 = Invalid (sin color); otros specs no soportados
+        return None
+
+    def _u16(o):
+        return (data[o] << 8) | data[o + 1]
+    # alpha en [5:7] (ignorado, siempre opaco en MO2) y pad en [13:15]
+    return (round(_u16(7) / 257), round(_u16(9) / 257), round(_u16(11) / 257))
+
+
+# ----- Editor quirurgico de meta.ini (preserva el resto del archivo) -----
+
+def _ini_line_info(line):
+    """Clasifica una linea (bytes) de un ini: ('section', nombre) | ('comment', '')
+    | ('key', clave) | ('blank', '') | ('other', '')."""
+    t = line.strip()
+    if not t:
+        return ("blank", "")
+    if t.startswith(b"["):
+        return ("section", t)
+    if t.startswith(b";") or t.startswith(b"#"):
+        return ("comment", "")
+    eq = t.find(b"=")
+    if eq > 0:
+        return ("key", t[:eq].strip())
+    return ("other", "")
+
+
+def _line_ending(line):
+    """Final de linea de una linea keepends: b'\\r\\n' | b'\\n' | b'\\r' | b''."""
+    if line.endswith(b"\r\n"):
+        return b"\r\n"
+    if line.endswith(b"\n"):
+        return b"\n"
+    if line.endswith(b"\r"):
+        return b"\r"
+    return b""
+
+
+def _atomic_write_bytes(path, data):
+    """Escritura atomica: archivo temporal en la misma carpeta + os.replace."""
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "wb") as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
+def meta_ini_get_value(mod_dir, key):
+    """Devuelve el valor CRUDO (sin desescapar, tal cual en el archivo) de
+    `key=` dentro de [General] en el meta.ini del mod, o None si no existe.
+    La busqueda de la clave es case-insensitive (QSettings con IniFormat en
+    Windows compara claves sin distinguir mayusculas). Tolerante al BOM UTF-8
+    (algunos editores lo anaden)."""
+    mp = Path(mod_dir) / "meta.ini"
+    try:
+        data = mp.read_bytes()
+    except Exception:
+        return None
+    if data.startswith(b"\xef\xbb\xbf"):
+        data = data[3:]  # BOM UTF-8: no romper la deteccion de [General]
+    in_general = False
+    for line in data.splitlines():
+        kind, payload = _ini_line_info(line)
+        if kind == "section":
+            in_general = payload.lower() == b"[general]"
+            continue
+        if not in_general or kind != "key":
+            continue
+        if payload.lower() == key.lower().encode("ascii"):
+            return line.strip().split(b"=", 1)[1].strip().decode("latin-1", "replace")
+    return None
+
+
+def meta_ini_set_value(mod_dir, key, value):
+    """Escribe `key=value` dentro de [General] en el meta.ini del mod,
+    preservando el resto del archivo byte a byte (BOM, finales de linea
+    CRLF/LF, orden de claves, secciones y claves desconocidas). Si la clave
+    existe (en cualquier combinacion de mayusculas) se reemplaza in situ; si
+    no, se inserta al final de las claves de [General]. Si no existe la
+    seccion, se crea al inicio. Escritura atomica. Devuelve True si el
+    archivo cambio."""
+    mp = Path(mod_dir) / "meta.ini"
+    try:
+        data = mp.read_bytes()
+    except FileNotFoundError:
+        data = None
+    except Exception:
+        raise
+    # key y value siempre son ASCII (el escape de qt_ini_escape_string /
+    # qt_color_variant_value garantiza ASCII puro)
+    new_line = ("%s=%s" % (key, value)).encode("ascii")
+
+    if data is None or not data.strip():
+        # sin meta.ini o vacio: crear uno minimo
+        bom = b"\xef\xbb\xbf"
+        prefix = bom if (data is not None and data.startswith(bom)) else b""
+        _atomic_write_bytes(mp, prefix + b"[General]\r\n" + new_line + b"\r\n")
+        return True
+
+    bom = b"\xef\xbb\xbf"
+    had_bom = data.startswith(bom)
+    body = data[len(bom):] if had_bom else data
+    lines = body.splitlines(keepends=True)
+    key_b = key.lower().encode("ascii")
+
+    # localizar la seccion [General] y su rango [gen_start+1, gen_end)
+    gen_start = None
+    gen_end = len(lines)
+    for idx, ln in enumerate(lines):
+        kind, payload = _ini_line_info(ln)
+        if kind == "section":
+            if gen_start is None:
+                if payload.lower() == b"[general]":
+                    gen_start = idx
+            else:
+                gen_end = idx
+                break
+
+    if gen_start is None:
+        # no hay [General]: crearla al inicio del archivo
+        out = [b"[General]\r\n", new_line + b"\r\n"]
+        out.extend(lines)
+        new_data = (bom if had_bom else b"") + b"".join(out)
+    else:
+        # reconstruir la seccion [General] reemplazando/insertando la clave
+        section = []
+        replaced = False
+        for idx in range(gen_start + 1, gen_end):
+            ln = lines[idx]
+            kind, payload = _ini_line_info(ln)
+            if kind == "key" and payload.lower() == key_b:
+                if not replaced:
+                    section.append(new_line + _line_ending(ln))
+                    replaced = True
+                # duplicados por mayusculas/minusculas: se descartan
+                continue
+            section.append(ln)
+        if not replaced:
+            # insertar tras la ultima linea de clave; si no hay, tras la cabecera
+            insert_at = 0
+            for j in range(len(section) - 1, -1, -1):
+                if _ini_line_info(section[j])[0] == "key":
+                    insert_at = j + 1
+                    break
+            prev = section[insert_at - 1] if insert_at > 0 else lines[gen_start]
+            ending = _line_ending(prev) or _line_ending(lines[gen_start]) or b"\r\n"
+            section.insert(insert_at, new_line + ending)
+        out = []
+        out.extend(lines[:gen_start + 1])
+        out.extend(section)
+        out.extend(lines[gen_end:])
+        new_data = (bom if had_bom else b"") + b"".join(out)
+
+    changed = new_data != data
+    if changed:
+        _atomic_write_bytes(mp, new_data)
+    return changed
+
+
+def meta_ini_read_comment(mod_dir):
+    """Lee comments= del meta.ini del mod tal como lo mostraria MO2
+    (desescapando comillas, \\n, \\xNN, etc.). Devuelve None si no hay
+    meta.ini o si el mod no tiene la clave comments."""
+    raw = meta_ini_get_value(mod_dir, "comments")
+    if raw is None:
+        return None
+    return _try_utf8_fixup(qt_ini_unescape_string(raw))
+
+
+# ==================== v6.3.0: notes= de MO2 (QTextEdit HTML) ====================
+
+def qt_notes_to_text(value):
+    """Extrae el texto visible de una nota de MO2 (campo notes= del meta.ini).
+
+    MO2 guarda las notas como HTML de QTextEdit:
+      notes="<!DOCTYPE HTML PUBLIC ...><html><head>...<style ...>...</style>
+      </head><body style="..."><p style="...">texto real</p></body></html>"
+    Este interprete devuelve solo el texto que MO2 muestra en la pestana
+    Notes: el contenido de <body> con cada <p>/<li>/<br> como un salto de
+    linea, sin etiquetas y con las entidades HTML desescapadas.
+    Si el valor no parece HTML se devuelve tal cual (texto plano)."""
+    if not value:
+        return ""
+    s = value
+    if "<" not in s:
+        return s
+    # Recortar hasta <body ...> si existe (descarta doctype/head/style)
+    m = re.search(r"<body\b[^>]*>", s, re.IGNORECASE)
+    if m:
+        s = s[m.end():]
+        if "</body>" in s.lower():
+            s = s[:s.lower().rindex("</body>")]
+    else:
+        # sin <body>: descartar igualmente un <style>...</style> y la cabecera
+        m = re.search(r"</(head|style)\s*>", s, re.IGNORECASE)
+        if m:
+            s = s[m.end():]
+    s = re.sub(r"<style\b.*?</style\s*>", "", s, flags=re.IGNORECASE | re.DOTALL)
+    # Qt escribe saltos de linea crudos ENTRE bloques (">...</p>\n<p...<") que
+    # NO son contenido visible (toPlainText no los cuenta): quitarlos.
+    s = re.sub(r">[ \t]*\n[ \t]*<", "><", s)
+    # Bloque vacio de Qt: <p style="-qt-paragraph-type:empty; ..."><br /></p>
+    # es UNA linea vacia (el <br> es del serializador, no contenido): quitar
+    # el <br> para no contar dos saltos.
+    s = re.sub(r"(<p\b[^>]*-qt-paragraph-type:\s*empty[^>]*>)[ \t]*(?:<br\s*/?>)?[ \t]*(</p>)",
+               r"\1\2", s, flags=re.IGNORECASE)
+    # <br> y cierre de parrafo/item/fila de tabla = salto de linea
+    s = re.sub(r"<br\s*/?>", "\n", s, flags=re.IGNORECASE)
+    s = re.sub(r"</\s*(p|li|tr|h[1-6]|div)\s*>", "\n", s, flags=re.IGNORECASE)
+    # el resto de etiquetas fuera
+    s = re.sub(r"<[^>]+>", "", s)
+    # entidades HTML (&amp; &lt; &#xa0; &nbsp; ...)
+    s = html_unescape_strict(s)
+    # &nbsp; y otros espacios duros -> espacio normal
+    s = s.replace("\xa0", " ")
+    # Preservar el contenido de cada linea tal cual lo muestra MO2: no se
+    # recortan los espacios de los bordes (una nota " ." o ". " se lee igual
+    # que en MO2). Solo se quita UN salto de linea estructural al inicio
+    # (entre <body> y el primer <p>) y UNO al final (que genera el ultimo
+    # </p>); las lineas vacias del usuario (interiores o repetidas) se
+    # conservan.
+    lines = s.split("\n")
+    if lines and lines[0] == "":
+        lines.pop(0)
+    if lines and lines[-1] == "":
+        lines.pop()
+    return "\n".join(lines)
+
+
+def html_unescape_strict(s):
+    """Desescapa entidades HTML sin depender de html.parser (no importado)."""
+    out = s
+    entities = {"&lt;": "<", "&gt;": ">", "&quot;": '"', "&apos;": "'",
+                "&nbsp;": " ", "&amp;": "&"}
+    for k in sorted(entities, reverse=True):
+        out = out.replace(k, entities[k])
+    # entidades numericas &#NN; y &#xHH;
+    def _repl(m):
+        try:
+            if m.group(1).lower().startswith("x"):
+                return chr(int(m.group(1)[1:], 16))
+            return chr(int(m.group(1)))
+        except (ValueError, OverflowError):
+            return m.group(0)
+    out = re.sub(r"&#(x[0-9a-fA-F]+|[0-9]{1,6});", _repl, out)
+    return out
+
+
+def qt_text_to_notes_html(text):
+    """Envuelve texto plano en el HTML exacto de QTextEdit que usa MO2 para
+    el campo notes= del meta.ini (misma cabecera, mismo <style> y mismo
+    <p style=...> por linea, con font Segoe UI 9pt como en MO2).
+
+    Cada linea del texto se convierte en un <p>; el texto se escapa como
+    HTML (& < >) para que sea seguro. Las lineas VACIAS se serializan como
+    lo hace Qt (<p style="-qt-paragraph-type:empty; ..."><br /></p>) para
+    que MO2 las muestre como linea vacia real (un <p></p> vacio es
+    ignorado por el parser de Qt). Con texto vacio se genera el mismo
+    documento con un parrafo vacio (igual que hace QTextEdit)."""
+    if text is None:
+        text = ""
+    lines = str(text).replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    parts = []
+    for ln in lines:
+        if ln == "":
+            # linea vacia: Qt la escribe como bloque vacio con <br />
+            parts.append('<p style="-qt-paragraph-type:empty; '
+                         'margin-top:0px; margin-bottom:0px; '
+                         'margin-left:0px; margin-right:0px; '
+                         '-qt-block-indent:0; text-indent:0px;"><br /></p>')
+            continue
+        esc = (ln.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+        parts.append('<p style=" margin-top:0px; margin-bottom:0px; '
+                     'margin-left:0px; margin-right:0px; -qt-block-indent:0; '
+                     'text-indent:0px;">%s</p>' % esc)
+    return ('<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN" '
+            '"http://www.w3.org/TR/REC-html40/strict.dtd">\n'
+            '<html><head><meta name="qrichtext" content="1" />'
+            '<meta charset="utf-8" /><style type="text/css">\n'
+            'p, li { white-space: pre-wrap; }\n'
+            'hr { height: 1px; border-width: 0; }\n'
+            'li.unchecked::marker { content: "\\2610"; }\n'
+            'li.checked::marker { content: "\\2612"; }\n'
+            '</style></head><body style=" font-family:\'Segoe UI\'; '
+            'font-size:9pt; font-weight:400; font-style:normal;">\n'
+            + "".join(parts) + '</body></html>')
+
+
+def meta_ini_read_notes(mod_dir):
+    """Lee notes= del meta.ini del mod y devuelve SOLO el texto visible (sin
+    el HTML de QTextEdit), tal como lo muestra MO2 en su pestana Notes.
+    Devuelve None si no hay meta.ini o si el mod no tiene la clave notes."""
+    raw = meta_ini_get_value(mod_dir, "notes")
+    if raw is None:
+        return None
+    return _try_utf8_fixup(qt_notes_to_text(qt_ini_unescape_string(raw)))
 
 
 class ModlistReader:
@@ -4285,6 +6032,10 @@ class ModlistReader:
             },
             "db_path": str(self.db_path),
             "csv_path": str(csv_path) if (csv_path := self._find_csv()) else None,
+            # v6.3.1: exponer updated_at de la DB para que la UI detecte
+            # cambios de comentarios/notas (el hash del polling lo incluye;
+            # antes siempre venia vacio y la lista no se refrescaba al guardar)
+            "updated_at": db.get("updated_at", "") if isinstance(db, dict) else "",
         }
 
     def read_modlist_with_memory(self, memory, light_sync=False):
@@ -4304,7 +6055,12 @@ class ModlistReader:
             if modname in by_name:
                 m = by_name[modname]
                 m["category_override"] = o.get("category")
-                m["comment2"] = o.get("comment2", "")
+                # v6.3.0: el Comentario Personal es la nota (notes=) del
+                # meta.ini. El override de memory.json solo se usa como valor
+                # heredado cuando el meta.ini del mod NO tiene la clave notes
+                # (mods que nunca se editaron con el nuevo sistema).
+                if not m.get("_notes_meta"):
+                    m["comment2"] = o.get("comment2", "")
                 m["link_override"] = o.get("link_override")
                 m["tags"] = o.get("tags", [])
 
@@ -4965,7 +6721,6 @@ class ModlistReader:
                     mod["link"] = csv_mod.get("link", "")
                     mod["link_override"] = None
                     mod["comment"] = csv_mod.get("comment", "")
-                    mod["_comment_user_edited"] = False
                     mod["active"] = csv_mod.get("active", False)
                     mod["missing"] = csv_mod.get("missing", False)
                     mod["deleted_from_disk"] = False
@@ -5116,12 +6871,21 @@ class ModlistReader:
                 existing["file_ids"] = file_ids
                 existing["version_links"] = self._build_version_links(nexus_id, file_ids)
 
-                # Comentario: comparar y actualizar si cambio en meta.ini
-                meta_comment = (meta.get("comments", "") or "").strip()
-                if not existing.get("_comment_user_edited"):
-                    # Siempre sincronizar con meta.ini (incluso si se borro)
-                    if meta_comment != existing.get("comment", ""):
-                        existing["comment"] = meta_comment
+                # Comentario MO2 (comments=): meta.ini SIEMPRE es la fuente de
+                # la verdad. v6.3.0: se quito el flag _comment_user_edited que
+                # impedia ver en el plugin los cambios hechos en MO2.
+                if mod_dir.exists():
+                    meta_comment = (meta.get("comments", "") or "").strip()
+                    existing["comment"] = meta_comment
+                    # Comentario personal (notes=): la nota de MO2 manda sobre
+                    # el valor heredado del plugin (memory.json). _notes_meta
+                    # marca que el meta.ini TIENE la clave notes (aunque este
+                    # vacia), para que el override antiguo no la tape.
+                    if "notes" in meta:
+                        existing["comment2"] = meta["notes"]
+                        existing["_notes_meta"] = True
+                    else:
+                        existing.pop("_notes_meta", None)
 
                 # Display name para separadores
                 if is_sep:
@@ -5150,10 +6914,14 @@ class ModlistReader:
                         "priority": priority, "raw_index": priority, "is_separator": True,
                         "missing": not mod_dir.exists(), "deleted_from_disk": False,
                         "category": "", "category_id": "", "version": "",
-                        "comment": meta.get("comments", ""), "comment2": "", "link": "",
+                        "comment": meta.get("comments", ""), "comment2": meta.get("notes", ""), "link": "",
                         "nexus_id": "", "tags": [], "mod_path": str(mod_dir),
                         "is_dlc": False,
                     }
+                    # v6.3.0: separadores tambien usan notes= como comentario
+                    # personal cuando el meta.ini la trae
+                    if "notes" in meta:
+                        new_mod["_notes_meta"] = True
                 else:
                     nexus_id = self._normalize_nexus_id(meta.get("modid", ""))
                     link = self._build_nexus_link(nexus_id, meta.get("url", ""))
@@ -5165,12 +6933,16 @@ class ModlistReader:
                         "missing": not mod_dir.exists(), "deleted_from_disk": False,
                         "category": self._resolve_category(meta.get("category", ""), cats), "category_id": "",
                         "version": meta.get("version", ""), "installation": "",
-                        "comment": meta.get("comments", ""), "comment2": "",
+                        "comment": meta.get("comments", ""), "comment2": meta.get("notes", ""),
                         "link": link, "nexus_id": nexus_id, "tags": [],
                         "mod_path": str(mod_dir),
                         "file_ids": file_ids, "version_links": version_links,
                         "is_dlc": is_dlc,
                     }
+                    # v6.3.0: marcar si el meta.ini trae la clave notes (la
+                    # nota de MO2 tiene prioridad sobre el valor heredado)
+                    if "notes" in meta:
+                        new_mod["_notes_meta"] = True
                     # Limpiar flag _pending_meta_sync: mod nuevo ya tiene datos completos
                     new_mod.pop("_pending_meta_sync", None)
                 updated_mods.append(new_mod)
@@ -5346,7 +7118,9 @@ class ModlistReader:
 
         try:
             cp = configparser.ConfigParser(interpolation=None, strict=False)
-            cp.read(meta_path, encoding="utf-8")
+            # utf-8-sig: tolera el BOM UTF-8 que algunos editores dejan
+            # (sin el, \ufeff[General] no se detecta como seccion)
+            cp.read(meta_path, encoding="utf-8-sig")
         except Exception:
             return {}
         out = {}
@@ -5354,11 +7128,27 @@ class ModlistReader:
             for k in ("modid","name","version","installation","category",
                       "comments","tags","nexusFileStatus","notes","priority","url"):
                 if cp.has_option("General", k):
-                    # .strip() quita espacios externos, _strip_meta_quotes
-                    # quita comillas dobles externas que MO2 anade cuando
-                    # el valor contiene espacios o caracteres especiales.
-                    raw = cp.get("General", k, fallback="").strip()
-                    out[k] = self._strip_meta_quotes(raw)
+                    if k == "comments":
+                        # v6.3.0: desescapar igual que el lector de QSettings
+                        # de MO2, para que \n, \xNN (acentos) y comillas se
+                        # muestren como texto real y no como escapes literales.
+                        raw = cp.get("General", k, fallback="")
+                        out[k] = _try_utf8_fixup(qt_ini_unescape_string(raw.strip()))
+                    elif k == "notes":
+                        # v6.3.0: notes= es el "comentario personal" y MO2 lo
+                        # guarda como HTML de QTextEdit. Se desescapa como
+                        # QSettings y se extrae SOLO el texto visible. La clave
+                        # existe en out aunque el texto sea vacio (permite
+                        # distinguir "nota vacia" de "sin clave notes").
+                        raw = cp.get("General", k, fallback="")
+                        out[k] = _try_utf8_fixup(qt_notes_to_text(
+                            qt_ini_unescape_string(raw.strip())))
+                    else:
+                        # .strip() quita espacios externos, _strip_meta_quotes
+                        # quita comillas dobles externas que MO2 anade cuando
+                        # el valor contiene espacios o caracteres especiales.
+                        raw = cp.get("General", k, fallback="").strip()
+                        out[k] = self._strip_meta_quotes(raw)
         # Leer la seccion [installedFiles] para obtener el file_id
         # Estructura tipica:
         #   [installedFiles]
@@ -5412,57 +7202,58 @@ class ModlistReader:
             cache.pop(str(mod_dir / "meta.ini"), None)
 
     def _enrich_comments_from_meta(self, db):
-        """Carga comentarios desde meta.ini de cada mod.
+        """Carga comentarios desde meta.ini de cada mod (mods Y separadores).
 
-        Siempre sincroniza el comentario desde meta.ini (a menos que el usuario
-        lo haya editado con _comment_user_edited=True). Esto asegura que:
-        - Los respaldos capturen el comentario real de MO2
-        - Al restaurar un respaldo, el comentario se actualice desde meta.ini
-          si el mod sigue instalado
+        v6.3.0: meta.ini es SIEMPRE la fuente de la verdad para:
+        - comments= (Comentario MO2) -> mod["comment"]
+        - notes= (Comentario Personal, texto visible del HTML de MO2)
+          -> mod["comment2"] + flag _notes_meta
+        Se elimino el flag _comment_user_edited: los cambios hechos en MO2
+        deben verse en el plugin tras actualizar/sincronizar. El flag
+        _notes_meta indica que el meta.ini TIENE la clave notes, para que el
+        override heredado de memory.json no tape la nota real de MO2.
 
         Ademas: limpia el flag _pending_meta_sync de todos los mods procesados
         (este flag lo setea _sync_order_only cuando anade mods nuevos como stub).
         """
         mods = db.get("mods", [])
         for mod in mods:
-            if mod.get("is_separator"):
-                # Separadores: igualmente limpiar flag si estaba pendiente
-                mod.pop("_pending_meta_sync", None)
-                continue
-            # Si el usuario edito el comentario, no sobrescribir
-            if mod.get("_comment_user_edited"):
-                # Pero si limpiar el flag de pendiente (ya esta en la DB)
-                mod.pop("_pending_meta_sync", None)
-                continue
-            # Cargar comentario desde meta.ini (siempre, para mantener sincronizado)
+            pending_meta_sync = mod.pop("_pending_meta_sync", None)
             mod_dir = self.mods_dir / mod["name"]
-            if mod_dir.exists():
-                meta = self._read_meta_ini(mod_dir)
-                comments = (meta.get("comments", "") or "").strip()
-                if comments:
-                    mod["comment"] = comments
-                elif not mod.get("comment"):
-                    mod["comment"] = ""
-                # Tambien enriquecer la version si esta vacia (usar el mismo meta)
-                if not mod.get("version") and meta.get("version"):
-                    mod["version"] = meta["version"]
-                # Si el mod era un stub (anadido por light sync sin datos),
-                # poblar tambien nexus_id, link, display_name, file_ids, etc.
-                if mod.get("_pending_meta_sync"):
-                    nexus_id = self._normalize_nexus_id(meta.get("modid", ""))
-                    mod["nexus_id"] = nexus_id
-                    mod["link"] = self._build_nexus_link(nexus_id, meta.get("url", ""))
-                    mod["display_name"] = meta.get("name", mod["name"])
-                    mod["installation"] = meta.get("installation", "")
-                    file_ids = meta.get("file_ids", [])
-                    mod["file_ids"] = file_ids
-                    mod["version_links"] = self._build_version_links(nexus_id, file_ids)
-                    # Categoria
-                    if not mod.get("category"):
-                        mod["category"] = self._resolve_category(meta.get("category", ""), self._read_categories())
-            # Si el mod no existe en disco, mantener el comentario del respaldo
-            # Limpiar flag _pending_meta_sync: el mod fue procesado con meta.ini
-            mod.pop("_pending_meta_sync", None)
+            if not mod_dir.exists():
+                # Sin carpeta en disco (mod eliminado / respaldo): mantener
+                # los datos guardados en la DB
+                continue
+            meta = self._read_meta_ini(mod_dir)
+            # Comentario MO2 (comments=): siempre sincronizado con meta.ini
+            mod["comment"] = (meta.get("comments", "") or "").strip()
+            # Comentario personal (notes=): la nota de MO2 manda sobre el
+            # valor heredado (memory.json) cuando la clave existe
+            if "notes" in meta:
+                mod["comment2"] = meta["notes"]
+                mod["_notes_meta"] = True
+            else:
+                mod.pop("_notes_meta", None)
+            if mod.get("is_separator"):
+                # Separadores: comentarios y notas ya sincronizados arriba
+                continue
+            # Tambien enriquecer la version si esta vacia (usar el mismo meta)
+            if not mod.get("version") and meta.get("version"):
+                mod["version"] = meta["version"]
+            # Si el mod era un stub (anadido por light sync sin datos),
+            # poblar tambien nexus_id, link, display_name, file_ids, etc.
+            if pending_meta_sync:
+                nexus_id = self._normalize_nexus_id(meta.get("modid", ""))
+                mod["nexus_id"] = nexus_id
+                mod["link"] = self._build_nexus_link(nexus_id, meta.get("url", ""))
+                mod["display_name"] = meta.get("name", mod["name"])
+                mod["installation"] = meta.get("installation", "")
+                file_ids = meta.get("file_ids", [])
+                mod["file_ids"] = file_ids
+                mod["version_links"] = self._build_version_links(nexus_id, file_ids)
+                # Categoria
+                if not mod.get("category"):
+                    mod["category"] = self._resolve_category(meta.get("category", ""), self._read_categories())
 
     def _filter_dlcs(self, mods):
         """Oculta DLCs del juego (Skyrim.esm, Dawnguard, Creation Club, etc.).
@@ -5815,6 +7606,33 @@ class Store:
         except Exception: return {"engines": {}, "images": []}
     def save_nemesis(self, data): self._atomic_write(self.nemesis_path(), data)
 
+    # v6.3.0: registro de significados de colores (leyenda personal del
+    # usuario: azul = traducido, rojo = necesita traduccion, ...).
+    # Formato: {"#rrggbb": "significado"}; solo se guardan significados no
+    # vacios. Se incluye en los respaldos junto con los colores de los mods.
+    def color_meanings_path(self): return self.store_dir / "color_meanings.json"
+    def load_color_meanings(self):
+        path = self.color_meanings_path()
+        if not path.exists(): return {}
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            return data if isinstance(data, dict) else {}
+        except Exception:
+            return {}
+    def save_color_meanings(self, meanings):
+        clean = {}
+        if isinstance(meanings, dict):
+            for k, v in meanings.items():
+                if not isinstance(k, str) or not isinstance(v, str):
+                    continue
+                kk = k.strip().lower()
+                if not kk.startswith("#"):
+                    kk = "#" + kk
+                if len(kk) == 7 and v.strip():
+                    clean[kk] = v.strip()
+        self._atomic_write(self.color_meanings_path(), clean)
+        return clean
+
     def images_dir(self): return self.store_dir / "images"
     def save_image(self, filename, data):
         safe = "".join(c for c in filename if c.isalnum() or c in "._-")
@@ -5970,6 +7788,11 @@ class Api:
                 return self._get_state()
             if path == "/api/plugins" and method == "GET":
                 return self._get_plugins()
+            # v6.2.0: pestana Duplicados
+            if path == "/api/scan_duplicates" and method == "GET":
+                return self._dup_scan_duplicates()
+            if path == "/api/dup_open_location" and method == "POST":
+                return self._dup_open_location(body)
             if path == "/api/refresh_from_csv" and method == "POST":
                 return self._refresh_from_csv()
             if path == "/api/refresh_from_mo2" and method == "POST":
@@ -6017,6 +7840,21 @@ class Api:
                     return (HTTPStatus.OK, {"ok": True})
                 except Exception as e:
                     return (HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "error": str(e)})
+            # v6.3.0: meta.ini del mod (comentario y color MO2)
+            if path == "/api/mod_colors" and method == "GET":
+                return self._get_mod_colors()
+            if path.startswith("/api/mod_meta/") and path.endswith("/color") and method == "POST":
+                return self._set_mod_meta_color(path, body)
+            # v6.3.0: registro de significados de colores + edicion global
+            # de un color (propaga el cambio a todos los mods que lo usan)
+            if path == "/api/color_meanings" and method == "GET":
+                return self._get_color_meanings()
+            if path == "/api/color_meanings" and method == "POST":
+                return self._set_color_meaning(body)
+            if path == "/api/color_edit" and method == "POST":
+                return self._edit_color(body)
+            if path.startswith("/api/mod_meta/") and method == "GET":
+                return self._get_mod_meta(path)
             if path.startswith("/api/mods/") and method == "POST":
                 return self._update_mod(path, body)
             if path.startswith("/api/collapse/") and method == "POST":
@@ -6542,6 +8380,303 @@ class Api:
                 self.logger.exception("Error en _get_plugins: %s" % e)
             return (HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "error": str(e)})
 
+    # ==================== Pestana Duplicados (v6.2.0) ====================
+    # Escanea los mods ACTIVOS buscando archivos duplicados: la misma ruta
+    # relativa presente en 2+ mods. En el VFS de MO2 el juego SOLO lee la
+    # copia del mod con MAYOR prioridad (el mas abajo en la lista); el
+    # resto quedan "sombreadas" (existen en disco pero el juego nunca las
+    # lee). El escaneo es manual (boton Escanear) porque recorrer todas
+    # las carpetas de mods puede tardar en listas grandes.
+
+    def _dup_scan_duplicates(self):
+        """Escanea archivos duplicados entre los mods activos.
+
+        Flujo:
+        1. Lee modlist.txt (via reader._read_ordered_mods) y filtra solo
+           mods ACTIVOS, excluyendo separadores.
+        2. Ordena por prioridad ASCENDENTE (el ganador queda al final).
+        3. Anade la carpeta Overwrite al final (prioridad maxima: gana
+           todos los conflictos).
+        4. Recorre (rglob) cada carpeta de mod indexando cada archivo por
+           su ruta relativa normalizada (minusculas, /).
+        5. Agrupa las rutas presentes en 2+ mods; el ganador es la ULTIMA
+           copia en orden ascendente (mayor prioridad).
+        6. Cachea el inventario en self._dup_files (lo valida el endpoint
+           de "abrir ubicacion") y devuelve grupos + estadisticas.
+        """
+        import time as _time
+        t0 = _time.time()
+        try:
+            # --- 1. Mods activos con prioridad, orden ASCENDENTE (ganador ultimo) ---
+            ordered = self.reader._read_ordered_mods()
+            if not ordered:
+                self._dup_files = []
+                return (HTTPStatus.OK, {"ok": True, "data": {
+                    "groups": [],
+                    "stats": {"files": 0, "shadowed": 0, "mods": 0,
+                              "scanned_mods": 0, "total_files": 0, "elapsed": 0},
+                }})
+            # Solo activos, sin separadores. La prioridad de modlist.txt ya viene
+            # calculada (primera linea = prioridad mas alta = gana conflictos).
+            active = [(name, prio) for (name, act, prio, _dlc) in ordered
+                      if act and not name.lower().endswith("_separator")]
+            active.sort(key=lambda x: x[1])  # ascendente: menor prioridad primero
+
+            # --- 2. Prioridades reales de MO2 (numero de la columna izquierda) ---
+            # La API del perfil da el numero exacto que MO2 muestra en su UI
+            # (puede tener huecos por mods desinstalados). Fallback: la
+            # prioridad derivada de modlist.txt (contigua, mismo orden relativo).
+            mo2_prio = {}
+            prof = None
+            try:
+                prof = self.organizer.profile() if self.organizer else None
+            except Exception:
+                prof = None
+            for name, prio in active:
+                p = None
+                if prof is not None:
+                    try:
+                        v = prof.modPriority(name)
+                        if isinstance(v, int) and v >= 0:
+                            p = v
+                    except Exception:
+                        p = None
+                mo2_prio[name] = p if p is not None else prio
+
+            # --- 3. Carpeta Overwrite: prioridad maxima, gana todos los conflictos ---
+            ow_path = None
+            try:
+                if self.organizer is not None:
+                    ow_path = Path(self.organizer.overwritePath())
+                else:
+                    ow_path = self.base_path / "overwrite"
+            except Exception:
+                ow_path = self.base_path / "overwrite"
+            if not (ow_path and ow_path.exists() and ow_path.is_dir()):
+                ow_path = None
+
+            # --- 4. Indexar archivos por ruta relativa normalizada ---
+            # rn = relative path normalizada (minusculas, /) para agrupar
+            # (Windows es case-insensitive). Se excluyen .mohidden (MO2 los
+            # oculta del VFS: el juego nunca los ve, no participan en
+            # conflictos) y el meta.ini de la raiz de cada mod (metadato de
+            # MO2, no un archivo de juego).
+            mods_dir = self.reader.mods_dir
+            all_copies = {}   # rn -> [(mod, prio_mo2, prio_orden, abs, rel)]
+            scanned_mods = 0
+            total_files = 0
+
+            def _index_dir(mod_name, dir_path, prio_mo2, prio_orden):
+                nonlocal total_files
+                if not dir_path.exists() or not dir_path.is_dir():
+                    return
+                for f in dir_path.rglob("*"):
+                    try:
+                        if not f.is_file():
+                            continue
+                        rel = f.relative_to(dir_path)
+                        rn = rel.as_posix().lower()
+                        if rn.endswith(".mohidden"):
+                            continue
+                        # v7.0.0: excluir el meta.ini de la RAIZ de cada mod.
+                        # TODOS los mods tienen uno, asi que aparecian 1000+
+                        # "duplicados" que no son archivos de juego. Un
+                        # meta.ini dentro de una subcarpeta SI se escanea (es
+                        # un archivo del mod, no metadato de MO2).
+                        if rn == "meta.ini":
+                            continue
+                        total_files += 1
+                        all_copies.setdefault(rn, []).append(
+                            (mod_name, prio_mo2, prio_orden, str(f), rel.as_posix()))
+                    except Exception:
+                        continue
+
+            for mod_name, prio in active:
+                mod_dir = mods_dir / mod_name
+                if not mod_dir.exists():
+                    continue
+                scanned_mods += 1
+                _index_dir(mod_name, mod_dir, mo2_prio.get(mod_name, prio), prio)
+            # Overwrite al final: su "prioridad de orden" es mayor que cualquier
+            # mod (un numero enorme), asi que siempre queda como ganador si tiene
+            # el archivo.
+            if ow_path is not None:
+                scanned_mods += 1
+                _index_dir("Overwrite", ow_path, None, 10 ** 9)
+
+            # --- 5. Grupos: rutas presentes en 2+ mods activos ---
+            dup_paths = {rn: lst for rn, lst in all_copies.items() if len(lst) >= 2}
+            groups = []
+            shadowed_total = 0
+            mods_involved = set()
+            for rn, lst in dup_paths.items():
+                rows = []
+                for (mod_name, prio_mo2, _prio_orden, abs_p, _rel_p) in lst:
+                    try:
+                        size = os.path.getsize(abs_p)
+                    except Exception:
+                        size = 0
+                    rows.append({
+                        "mod": mod_name,
+                        "priority": prio_mo2,   # None = Overwrite ("Maxima" en la UI)
+                        "path": abs_p,          # ruta absoluta de ESTA copia
+                        "size": size,
+                        "winner": False,
+                    })
+                # Ganador = la ULTIMA copia del recorrido (mayor prioridad de orden)
+                rows[-1]["winner"] = True
+                shadowed_total += len(rows) - 1
+                for r in rows:
+                    mods_involved.add(r["mod"])
+                # Mostrar ganadora primero: reverse
+                rows.reverse()
+                groups.append({
+                    "path": lst[-1][4],       # ruta relativa original (casing del ganador)
+                    "copies": len(lst),
+                    "rows": rows,
+                })
+            # Las mas repetidas primero; a igualdad, alfabetico
+            groups.sort(key=lambda g: (-g["copies"], g["path"].lower()))
+
+            elapsed = _time.time() - t0
+            # Cache del inventario: el endpoint /api/dup_open_location valida
+            # contra esta lista (nunca acepta rutas arbitrarias).
+            self._dup_files = groups
+            try:
+                self.plugin._debug_log(
+                    f"[DUP] Escaneo: {scanned_mods} mods activos, {total_files} archivos, "
+                    f"{len(groups)} duplicados, {shadowed_total} sombreados ({elapsed:.2f}s)")
+            except Exception:
+                pass
+            return (HTTPStatus.OK, {"ok": True, "data": {
+                "groups": groups,
+                "stats": {
+                    "files": len(groups),
+                    "shadowed": shadowed_total,
+                    "mods": len(mods_involved),
+                    "scanned_mods": scanned_mods,
+                    "total_files": total_files,
+                    "elapsed": round(elapsed, 2),
+                },
+            }})
+        except Exception as e:
+            if self.logger:
+                self.logger.exception("Error en _dup_scan_duplicates: %s" % e)
+            return (HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "error": str(e)})
+
+    def _dup_open_location(self, body):
+        """Abre el explorador mostrando UNA copia concreta de un duplicado
+        (la ganadora o cualquiera de las sombreadas; cada copia vive en la
+        carpeta de su propio mod).
+
+        SEGURIDAD: solo acepta rutas presentes en el inventario de
+        duplicados del ultimo escaneo (comparacion normalizada normpath +
+        normcase en Windows). Nunca acepta rutas arbitrarias."""
+        try:
+            payload = json.loads(body.decode("utf-8")) if body else {}
+        except Exception:
+            return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "JSON invalido"})
+        want = payload.get("path")
+        if not isinstance(want, str) or not want:
+            return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Ruta invalida"})
+
+        def _norm(p):
+            p = os.path.normpath(os.path.abspath(p))
+            return os.path.normcase(p) if sys.platform == "win32" else p
+
+        known = set()
+        for g in getattr(self, "_dup_files", None) or []:
+            for r in g.get("rows", []):
+                p = r.get("path")
+                if isinstance(p, str) and p:
+                    known.add(_norm(p))
+        if _norm(want) not in known:
+            return (HTTPStatus.NOT_FOUND, {"ok": False, "error": "Ruta no encontrada en el inventario de duplicados"})
+        return self._dup_reveal_file(want)
+
+    def _dup_reveal_file(self, path):
+        """Abre el explorador del sistema mostrando `path` seleccionado
+        (Windows: Explorer con /select; macOS: Finder -R; Linux: xdg-open)."""
+        try:
+            if sys.platform == "win32":
+                path = os.path.normpath(os.path.abspath(path))
+                if os.path.isfile(path):
+                    if not self._dup_reveal_in_explorer(path):
+                        return (HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "error": "No se pudo abrir el Explorador"})
+                else:
+                    folder = os.path.dirname(path) or path
+                    if os.path.isdir(folder):
+                        os.startfile(folder)
+                    else:
+                        return (HTTPStatus.NOT_FOUND, {"ok": False, "error": "Archivo no encontrado"})
+            elif sys.platform == "darwin":
+                subprocess.Popen(["open", "-R", path])
+            else:
+                folder = os.path.dirname(path) or path
+                if not os.path.isdir(folder):
+                    return (HTTPStatus.NOT_FOUND, {"ok": False, "error": "Carpeta no encontrada"})
+                subprocess.Popen(["xdg-open", folder])
+            return (HTTPStatus.OK, {"ok": True})
+        except Exception as e:
+            return (HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "error": str(e)})
+
+    @staticmethod
+    def _dup_reveal_in_explorer(path):
+        """Abre el Explorador de Windows con `path` seleccionado.
+
+        Estrategia en cascada (bug clasico: pasar '/select,' y la ruta como
+        argumentos SEPARADOS de una lista genera 'explorer /select, "C:\\ruta
+        con espacios"' — el espacio tras la coma hace que Explorer ignore la
+        ruta y abra la carpeta por defecto):
+          1) API oficial del shell (SHOpenFolderAndSelectItems).
+          2) Linea de comando UNICA con '/select,' pegado a la ruta entre
+             comillas:  explorer /select,"C:\\ruta con espacios\\archivo"
+          3) Ultimo recurso: abrir la carpeta contenedora sin seleccionar.
+        Devuelve True si alguna estrategia se ejecuto."""
+        # 1) API oficial del shell.
+        try:
+            import ctypes
+            from ctypes import wintypes
+            shell32 = ctypes.WinDLL("shell32")
+            ole32 = ctypes.WinDLL("ole32")
+            shell32.ILCreateFromPathW.restype = ctypes.c_void_p
+            shell32.ILCreateFromPathW.argtypes = (wintypes.LPCWSTR,)
+            shell32.SHOpenFolderAndSelectItems.restype = ctypes.HRESULT
+            shell32.SHOpenFolderAndSelectItems.argtypes = (
+                ctypes.c_void_p, wintypes.UINT, ctypes.c_void_p, wintypes.DWORD)
+            shell32.ILFree.restype = None
+            shell32.ILFree.argtypes = (ctypes.c_void_p,)
+            try:
+                ole32.CoInitializeEx(None, 0x2)  # COINIT_APARTMENTTHREADED
+            except Exception:
+                pass  # COM ya inicializado en otro modo: continuar igualmente
+            pidl = shell32.ILCreateFromPathW(str(path))
+            if pidl:
+                try:
+                    hr = shell32.SHOpenFolderAndSelectItems(pidl, 0, None, 0)
+                    if hr == 0:
+                        return True
+                finally:
+                    shell32.ILFree(pidl)
+        except Exception:
+            pass
+        # 2) Comando clasico con '/select,' PEGADO a la ruta entre comillas y
+        #    como cadena unica (sin lista => sin espacio tras la coma).
+        try:
+            explorer = os.path.join(os.environ.get("WINDIR", r"C:\Windows"),
+                                    "explorer.exe")
+            subprocess.Popen('"{0}" /select,"{1}"'.format(explorer, path))
+            return True
+        except Exception:
+            pass
+        # 3) Abrir al menos la carpeta contenedora.
+        try:
+            folder = os.path.dirname(path) or path
+            os.startfile(folder)
+            return True
+        except Exception:
+            return False
+
     def _refresh_from_csv(self):
         """Re-importa TODOS los datos desde el CSV de MO2.
 
@@ -6649,6 +8784,114 @@ class Api:
         except Exception as e:
             return (HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "error": str(e)})
 
+    # ==================== v6.3.2: aplicar orden en modlist.txt ====================
+
+    @staticmethod
+    def _norm_sep_name(n):
+        """Quita el sufijo _separator (mismo criterio norm() de _sync_order_only)."""
+        return n[:-len("_separator")] if n.lower().endswith("_separator") else n
+
+    def _apply_modlist_txt_order(self, ordered_names):
+        """v6.3.2: reescribe modlist.txt aplicando el nuevo orden de la lista.
+
+        MO2 guarda modlist.txt en orden INVERSO a la lista: la PRIMERA linea
+        del archivo es el mod con MAYOR prioridad (abajo en MO2) y la ultima
+        es el de prioridad 0 (arriba). Para que un movimiento hecho en la
+        lista del plugin se refleje en MO2 basta con reordenar las lineas
+        correspondientes del archivo; MO2 relee el perfil al refrescar (F5).
+
+        - ordered_names: nombres de mods (de la DB interna) en orden de
+          prioridad ASCENDENTE, tal cual se muestran en la lista del plugin
+          (arriba = prioridad menor).
+        - Se conservan intactos: las lineas de comentario (#) y vacias en su
+          posicion, el prefijo +/-/* de cada mod, el nombre exacto de cada
+          linea, el BOM y el estilo de salto de linea (CRLF/LF) original.
+        - Las lineas cuyo mod NO esta en ordered_names (DLCs marcados con *,
+          mods que ya no existen en la DB, etc.) conservan su posicion
+          relativa dentro del archivo.
+
+        Returns:
+            (True, None) si el archivo fue reescrito (o no habia nada que
+            reordenar) y (False, motivo) si no se pudo escribir.
+        """
+        try:
+            path = self.reader.profile_dir / "modlist.txt"
+            if not path.exists():
+                return False, "modlist.txt no existe"
+            raw = path.read_bytes()
+            bom = raw.startswith(b"\xef\xbb\xbf")
+            # surrogateescape: round-trip sin perdidas ante bytes raros
+            text = raw.decode("utf-8", errors="surrogateescape")
+            if bom:
+                # quitar el BOM decodificado del texto para que la primera
+                # linea se reconozca como mod y no se duplique al escribir
+                text = text[1:]
+            nl = "\r\n" if "\r\n" in text else "\n"
+            trailing = text.endswith("\n")
+            body = text.replace("\r\n", "\n")
+            if body.endswith("\n"):
+                body = body[:-1]
+            lines = body.split("\n")
+
+            # Lineas que son mods (+/-/*) con su nombre
+            entries = []  # [(line_index, name)] en orden de archivo
+            for i, ln in enumerate(lines):
+                s = ln.strip()
+                if s and s[0] in ("+", "-", "*"):
+                    nm = s[1:].strip()
+                    if nm:
+                        entries.append((i, nm))
+
+            # Matching linea <-> nombre DB (sufijo _separator opcional en
+            # cualquiera de los dos lados, como hace _sync_order_only)
+            pos = {}
+            for idx, nm in enumerate(ordered_names):
+                pos.setdefault(nm, idx)
+                pos.setdefault(self._norm_sep_name(nm), idx)
+            entry_slot = {}  # line_index -> posicion en ordered_names
+            used = set()
+            for li, fname in entries:
+                slot = None
+                if fname in pos and pos[fname] not in used:
+                    slot = pos[fname]
+                else:
+                    fn = self._norm_sep_name(fname)
+                    if fn in pos and pos[fn] not in used:
+                        slot = pos[fn]
+                if slot is not None:
+                    entry_slot[li] = slot
+                    used.add(slot)
+
+            if not entry_slot:
+                return True, None  # nada que reordenar en el archivo
+
+            # Nueva secuencia para las posiciones matcheadas: el archivo va
+            # de MAYOR prioridad (arriba del archivo) a menor, y ordered_names
+            # esta en prioridad ascendente -> se recorre al reves, dejando
+            # fuera los nombres sin linea en el archivo (mods eliminados).
+            slot_line = {slot: lines[li] for li, slot in entry_slot.items()}
+            new_seq = []
+            for slot in range(len(ordered_names) - 1, -1, -1):
+                if slot in used and slot in slot_line:
+                    new_seq.append(slot_line[slot])
+
+            out = list(lines)
+            it = iter(new_seq)
+            for li in entry_slot:  # insertion order = orden de archivo
+                try:
+                    out[li] = next(it)
+                except StopIteration:
+                    break
+
+            data = (b"\xef\xbb\xbf" if bom else b"") + nl.join(out).encode(
+                "utf-8", errors="surrogateescape") + (nl.encode("ascii") if trailing else b"")
+            tmp = path.with_name(path.name + ".tmp")
+            tmp.write_bytes(data)
+            tmp.replace(path)
+            return True, None
+        except Exception as e:
+            return False, str(e)
+
     def _reorder_mods(self, body):
         """Reordena los mods segun la lista de nombres proporcionada.
 
@@ -6697,7 +8940,15 @@ class Api:
             all_mods.sort(key=lambda m: m.get("priority", 0))
             db["mods"] = all_mods
             self.reader._save_database(db)
-            return (HTTPStatus.OK, {"ok": True, "data": {"reordered": len(names)}})
+            # v6.3.2: aplicar el nuevo orden tambien al modlist.txt del perfil
+            # para que MO2 lo refleje al refrescar (F5). "names" viene en el
+            # mismo orden de la lista (prioridad ascendente).
+            ml_ok, ml_err = self._apply_modlist_txt_order(names)
+            return (HTTPStatus.OK, {"ok": True, "data": {
+                "reordered": len(names),
+                "modlist_txt_updated": ml_ok,
+                "modlist_txt_error": ml_err,
+            }})
         except Exception as e:
             return (HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "error": str(e)})
 
@@ -6727,7 +8978,16 @@ class Api:
         db_mods.sort(key=lambda m: m["priority"])
         db["mods"] = db_mods
         self.reader._save_database(db)
-        return (HTTPStatus.OK, {"ok": True, "data": {"priority": new_priority}})
+        # v6.3.2: aplicar el nuevo orden completo al modlist.txt del perfil
+        # (la lista ordenada por prioridad es la nueva secuencia del archivo)
+        # para que MO2 refleje el cambio al refrescar (F5).
+        ml_ok, ml_err = self._apply_modlist_txt_order(
+            [m["name"] for m in db_mods])
+        return (HTTPStatus.OK, {"ok": True, "data": {
+            "priority": new_priority,
+            "modlist_txt_updated": ml_ok,
+            "modlist_txt_error": ml_err,
+        }})
 
     def _get_mods(self):
         memory = self.store.load_memory()
@@ -6735,6 +8995,369 @@ class Api:
         data = self.reader.read_modlist_with_memory(memory, light_sync=True)
         data["mods"] = renumber_priority(data["mods"])
         return (HTTPStatus.OK, {"ok": True, "data": data["mods"]})
+
+    # ==================== v6.3.0: meta.ini (comentarios y color MO2) ====================
+
+    def _resolve_mod_dir_safe(self, modname):
+        """Resuelve la carpeta de un mod dentro de mods_dir con los mismos
+        guards de path traversal que open_mod_folder (v6.1.1).
+        Devuelve (mod_dir, error). Si error no es None, mod_dir es None."""
+        if "/" in modname or "\\" in modname or ".." in modname or modname == "":
+            return None, "nombre de mod invalido"
+        mod_dir = self.reader.mods_dir / modname
+        try:
+            real_mod_dir = mod_dir.resolve()
+            real_mods_dir = self.reader.mods_dir.resolve()
+            if not str(real_mod_dir).startswith(str(real_mods_dir)):
+                return None, "carpeta fuera de mods_dir"
+        except Exception:
+            return None, "no se pudo resolver la ruta"
+        return mod_dir, None
+
+    def _get_mod_meta(self, path):
+        """GET /api/mod_meta/<name>: lee comments=, notes= y color= del meta.ini
+        del mod tal como los muestra MO2. Se usa al abrir el modal de edicion
+        para partir siempre del contenido REAL de meta.ini (la DB interna
+        puede estar desactualizada con light_sync).
+        notes es None cuando el meta.ini NO tiene la clave notes (en ese caso
+        el modal conserva el valor heredado del plugin); si la clave existe,
+        notes es el texto visible del HTML de QTextEdit (aunque sea "")."""
+        rest = path[len("/api/mod_meta/"):]
+        modname = urllib.parse.unquote(rest)
+        mod_dir, err = self._resolve_mod_dir_safe(modname)
+        if err:
+            return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": err})
+        data = {"has_meta": False, "comments": "", "notes": None, "color": None}
+        if mod_dir.is_dir():
+            mp = mod_dir / "meta.ini"
+            data["has_meta"] = mp.exists()
+            if data["has_meta"]:
+                comments = meta_ini_read_comment(mod_dir)
+                data["comments"] = comments if comments is not None else ""
+                # v6.3.0: nota de MO2 (comentario personal)
+                data["notes"] = meta_ini_read_notes(mod_dir)
+                raw_color = meta_ini_get_value(mod_dir, "color")
+                rgb = qt_parse_color_variant(raw_color) if raw_color else None
+                if rgb:
+                    data["color"] = "#%02x%02x%02x" % rgb
+        return (HTTPStatus.OK, {"ok": True, "data": data})
+
+    def _collect_mod_colors(self):
+        """Devuelve {nombre_mod: "#rrggbb"} para todos los mods que tienen un
+        color MO2 valido en su meta.ini (incluye separadores), leyendo color=
+        de cada meta.ini con cache por (mtime, size). Usado por /api/mod_colors,
+        por la edicion global de colores y por los respaldos."""
+        cache = getattr(self, "_mod_color_cache", None)
+        if not isinstance(cache, dict):
+            cache = {}
+        colors = {}
+        try:
+            names = sorted(os.listdir(self.reader.mods_dir))
+        except Exception:
+            self._mod_color_cache = cache
+            return {}
+        for name in names:
+            try:
+                mod_dir = self.reader.mods_dir / name
+                if not mod_dir.is_dir():
+                    continue
+                mp = mod_dir / "meta.ini"
+                if not mp.exists():
+                    continue
+                st = mp.stat()
+                cached = cache.get(name)
+                if not cached or cached[0] != st.st_mtime or cached[1] != st.st_size:
+                    hexv = None
+                    try:
+                        raw_color = meta_ini_get_value(mod_dir, "color")
+                        if raw_color:
+                            rgb = qt_parse_color_variant(raw_color)
+                            if rgb:
+                                hexv = "#%02x%02x%02x" % rgb
+                    except Exception:
+                        hexv = None
+                    cached = (st.st_mtime, st.st_size, hexv)
+                    cache[name] = cached
+                if cached[2]:
+                    colors[name] = cached[2]
+            except Exception:
+                continue
+        self._mod_color_cache = cache
+        return colors
+
+    @staticmethod
+    def _norm_hex_color(value):
+        """Normaliza un color a "#rrggbb" en minusculas, o None si es invalido."""
+        if not isinstance(value, str):
+            return None
+        c = value.strip().lower()
+        if not c.startswith("#"):
+            c = "#" + c
+        if not re.fullmatch(r"#[0-9a-f]{6}", c):
+            return None
+        return c
+
+    def _get_mod_colors(self):
+        """GET /api/mod_colors: devuelve {nombre_mod: "#rrggbb"} para todos
+        los mods que tienen un color MO2 valido en su meta.ini (incluye
+        separadores)."""
+        return (HTTPStatus.OK, {"ok": True, "data": self._collect_mod_colors()})
+
+    def _get_color_meanings(self):
+        """GET /api/color_meanings: devuelve el registro de significados
+        {"#rrggbb": "significado"} guardado por el usuario."""
+        return (HTTPStatus.OK, {"ok": True, "data": {
+            "meanings": self.store.load_color_meanings()}})
+
+    def _set_color_meaning(self, body):
+        """POST /api/color_meanings: fija (o quita, si viene vacio) el
+        significado de UN color. Body: {"color": "#rrggbb", "meaning": str}."""
+        try:
+            payload = json.loads(body.decode("utf-8")) if body else {}
+        except Exception:
+            return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "JSON invalido"})
+        color = self._norm_hex_color(payload.get("color"))
+        if not color:
+            return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "color invalido (formato #rrggbb)"})
+        meaning = payload.get("meaning", "")
+        if not isinstance(meaning, str):
+            return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "meaning debe ser texto"})
+        meanings = self.store.load_color_meanings()
+        if meaning.strip():
+            meanings[color] = meaning.strip()
+        else:
+            meanings.pop(color, None)
+        meanings = self.store.save_color_meanings(meanings)
+        return (HTTPStatus.OK, {"ok": True, "data": {"meanings": meanings}})
+
+    def _edit_color(self, body):
+        """POST /api/color_edit: cambia un color en TODOS los mods que lo
+        usan (excepto separadores, cuyos colores son visuales por seccion).
+        Body: {"old_color": "#rrggbb", "new_color": "#rrggbb", "meaning": str?}
+        Reescribe color= en el meta.ini de cada mod con el color antiguo y
+        actualiza el registro de significados (el significado pasa al color
+        nuevo; meaning vacio lo quita; meaning omitido lo conserva).
+        Devuelve {"updated": N, "errors": M, "meanings": {...}}."""
+        try:
+            payload = json.loads(body.decode("utf-8")) if body else {}
+        except Exception:
+            return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "JSON invalido"})
+        old_color = self._norm_hex_color(payload.get("old_color"))
+        new_color = self._norm_hex_color(payload.get("new_color"))
+        if not old_color or not new_color:
+            return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "color invalido (formato #rrggbb)"})
+        meaning = payload.get("meaning")
+        if meaning is not None and not isinstance(meaning, str):
+            return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "meaning debe ser texto"})
+        # Nombres de separadores (de la DB actual) para excluirlos del cambio
+        sep_names = set()
+        try:
+            db = self.reader._load_database()
+            if isinstance(db, dict):
+                for m in db.get("mods", []):
+                    if isinstance(m, dict) and m.get("is_separator") and m.get("name"):
+                        sep_names.add(m["name"])
+        except Exception:
+            sep_names = set()
+        updated = 0
+        errors = 0
+        if old_color != new_color:
+            colors = self._collect_mod_colors()
+            rgb = tuple(int(new_color[i:i + 2], 16) for i in (1, 3, 5))
+            new_value = qt_color_variant_value(rgb)
+            for name, hexv in colors.items():
+                if hexv != old_color or name in sep_names:
+                    continue
+                try:
+                    mod_dir = self.reader.mods_dir / name
+                    if not mod_dir.is_dir():
+                        continue
+                    meta_ini_set_value(mod_dir, "color", new_value)
+                    try:
+                        self.reader._invalidate_meta_cache(mod_dir)
+                    except Exception:
+                        pass
+                    if isinstance(getattr(self, "_mod_color_cache", None), dict):
+                        self._mod_color_cache.pop(name, None)
+                    updated += 1
+                except Exception:
+                    errors += 1
+        # Registro de significados: mover el significado al color nuevo
+        meanings = self.store.load_color_meanings()
+        old_meaning = meanings.pop(old_color, None)
+        if meaning is None:
+            if old_meaning:
+                meanings[new_color] = old_meaning
+        elif meaning.strip():
+            meanings[new_color] = meaning.strip()
+        # meaning vacio -> no registrar (el usuario quito el significado)
+        meanings = self.store.save_color_meanings(meanings)
+        return (HTTPStatus.OK, {"ok": True, "data": {
+            "updated": updated, "errors": errors, "meanings": meanings}})
+
+    def _restore_colors_data(self, backup):
+        """Restaura los colores MO2 y sus significados desde un respaldo
+        (o desde un JSON importado). Los colores se reescriben en el
+        meta.ini de cada mod existente; los mods con color actual que NO
+        aparecen en el respaldo se quedan SIN color (restauracion completa).
+        Devuelve (mods_actualizados, cantidad_significados)."""
+        colors = backup.get("colors")
+        if not isinstance(colors, dict):
+            colors = {}
+        # Normalizar colores del respaldo y descartar entradas invalidas
+        wanted = {}
+        for name, hexv in colors.items():
+            if not isinstance(name, str) or len(name) > 300:
+                continue
+            c = self._norm_hex_color(hexv)
+            if c:
+                wanted[name] = c
+        # Estado actual: mods que ya tienen color (para limpiar los que no
+        # estaban coloreados en el respaldo)
+        current = self._collect_mod_colors()
+        targets = dict(wanted)
+        for name in current:
+            if name not in targets:
+                targets[name] = None  # quitar color actual que no estaba en el respaldo
+        updated = 0
+        for name, target in targets.items():
+            try:
+                mod_dir, err = self._resolve_mod_dir_safe(name)
+                if err or not mod_dir or not mod_dir.is_dir():
+                    continue
+                new_value = qt_color_variant_value(
+                    tuple(int(target[i:i + 2], 16) for i in (1, 3, 5)) if target else None)
+                old_raw = meta_ini_get_value(mod_dir, "color")
+                if old_raw != new_value:
+                    meta_ini_set_value(mod_dir, "color", new_value)
+                    try:
+                        self.reader._invalidate_meta_cache(mod_dir)
+                    except Exception:
+                        pass
+                    if isinstance(getattr(self, "_mod_color_cache", None), dict):
+                        self._mod_color_cache.pop(name, None)
+                updated += 1
+            except Exception:
+                continue
+        # Significados: reemplazar el registro completo con el del respaldo
+        meanings = backup.get("color_meanings")
+        meanings_saved = 0
+        if isinstance(meanings, dict):
+            cleaned = self.store.save_color_meanings(meanings)
+            meanings_saved = len(cleaned)
+        return (updated, meanings_saved)
+
+    def _restore_meta_texts(self, backup, with_notes=True):
+        """v6.3.1: al restaurar un respaldo, reescribe comments= y notes= en
+        el meta.ini de cada mod para que MO2 muestre el comentario y las notas
+        DEL RESPALDO (antes solo se actualizaba la vista del plugin y el
+        siguiente "Sincronizar desde MO2" los revertia a los del meta.ini).
+
+        - Solo se tocan mods cuya carpeta exista en disco; los mods
+          eliminados (sin carpeta) se saltan sin aplicar nada.
+        - Solo se escribe si el valor actual del meta.ini difiere del del
+          respaldo (deteccion de cambios, evita reescrituras inutiles).
+        - comments= se toma del database del respaldo; notes= del override
+          de memory (o del propio database si el mod ya usaba notes=, igual
+          que la fusion que hace la lista del plugin).
+        Devuelve la cantidad de meta.ini modificados."""
+        db = backup.get("database") if isinstance(backup, dict) else None
+        if db is None and isinstance(backup, dict) and isinstance(backup.get("mods"), list):
+            db = backup  # JSON con la DB cruda (sin clave "database")
+        mods = db.get("mods", []) if isinstance(db, dict) else []
+        memory = backup.get("memory") if isinstance(backup, dict) else None
+        mem_mods = memory.get("mods", {}) if isinstance(memory, dict) else {}
+        touched = 0
+        for mod in mods:
+            try:
+                if not isinstance(mod, dict):
+                    continue
+                name = mod.get("name")
+                if not name or not isinstance(name, str) or len(name) > 300:
+                    continue
+                mod_dir, err = self._resolve_mod_dir_safe(name)
+                if err or not mod_dir or not mod_dir.is_dir():
+                    continue  # carpeta del mod inexistente: no aplicar nada
+                changed = False
+                # Comentario MO2 (comments=): valor del respaldo
+                new_comment = str(mod.get("comment") or "")
+                cur_comment = meta_ini_read_comment(mod_dir)
+                # cur_comment None = el meta.ini no tiene la clave comments:
+                # solo crearla si el respaldo si tenia comentario que restaurar
+                if (cur_comment is not None or new_comment != "") and cur_comment != new_comment:
+                    meta_ini_set_value(mod_dir, "comments",
+                                       qt_ini_escape_string(new_comment))
+                    changed = True
+                # Notas MO2 (notes=): mismo criterio de precedencia que usa
+                # la lista (meta.ini manda cuando el mod ya tenia notes=)
+                if with_notes:
+                    if mod.get("_notes_meta"):
+                        new_note = str(mod.get("comment2") or "")
+                    else:
+                        new_note = str((mem_mods.get(name) or {}).get("comment2") or "")
+                    cur_note = meta_ini_read_notes(mod_dir)
+                    # cur_note None = el meta.ini no tiene la clave notes:
+                    # solo crearla si el respaldo si tenia nota que restaurar
+                    if (cur_note is not None or new_note != "") and cur_note != new_note:
+                        meta_ini_set_value(mod_dir, "notes",
+                                           qt_ini_escape_string(
+                                               qt_text_to_notes_html(new_note)))
+                        changed = True
+                if changed:
+                    touched += 1
+                    try:
+                        self.reader._invalidate_meta_cache(mod_dir)
+                    except Exception:
+                        pass
+                    if isinstance(getattr(self, "_mod_color_cache", None), dict):
+                        self._mod_color_cache.pop(name, None)
+            except Exception:
+                continue
+        return touched
+
+    def _set_mod_meta_color(self, path, body):
+        """POST /api/mod_meta/<name>/color: escribe color= en el meta.ini del
+        mod con el formato @Variant(...) exacto de Qt5/MO2.
+        Body: {"rgb": [r, g, b]} para fijar color o {"clear": true} para
+        quitarlo (escribe el QColor invalido, igual que hace MO2)."""
+        rest = path[len("/api/mod_meta/"):-len("/color")]
+        modname = urllib.parse.unquote(rest)
+        mod_dir, err = self._resolve_mod_dir_safe(modname)
+        if err:
+            return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": err})
+        if not mod_dir.is_dir():
+            return (HTTPStatus.NOT_FOUND, {"ok": False, "error": "Carpeta no encontrada"})
+        try:
+            payload = json.loads(body.decode("utf-8")) if body else {}
+        except Exception:
+            return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "JSON invalido"})
+        rgb = None
+        if not payload.get("clear"):
+            raw_rgb = payload.get("rgb")
+            if not (isinstance(raw_rgb, (list, tuple)) and len(raw_rgb) == 3):
+                return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "rgb debe ser [r, g, b]"})
+            try:
+                rgb = tuple(max(0, min(255, int(round(float(v))))) for v in raw_rgb)
+            except (TypeError, ValueError):
+                return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "rgb invalido"})
+        try:
+            new_value = qt_color_variant_value(rgb)
+            old_raw = meta_ini_get_value(mod_dir, "color")
+            changed = old_raw != new_value
+            if changed:
+                meta_ini_set_value(mod_dir, "color", new_value)
+                # invalidar caches (meta del reader y cache de colores)
+                try:
+                    self.reader._invalidate_meta_cache(mod_dir)
+                except Exception:
+                    pass
+                if isinstance(getattr(self, "_mod_color_cache", None), dict):
+                    self._mod_color_cache.pop(modname, None)
+        except Exception as e:
+            return (HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "error": str(e)})
+        return (HTTPStatus.OK, {"ok": True, "data": {
+            "color": ("#%02x%02x%02x" % rgb) if rgb else None,
+            "changed": changed, "meta_saved": changed}})
 
     def _update_mod(self, path, body):
         rest = path[len("/api/mods/"):]
@@ -6760,10 +9383,6 @@ class Api:
                                 new_val = payload[k]
                                 if old_val != new_val:
                                     mod[k] = new_val
-                                    # Si el comentario fue editado por el usuario,
-                                    # marcarlo para que no se sobrescriba desde meta.ini
-                                    if k == "comment":
-                                        mod["_comment_user_edited"] = True
                         db_updated = True
                         break
                 if db_updated:
@@ -6775,6 +9394,82 @@ class Api:
             saved = self.store.update_mod_overrides(modname, overrides)
         else:
             saved = {}
+
+        # v6.3.0: el comentario MO2 se escribe TAMBIEN en el meta.ini del mod
+        # (campo comments=, con el escapado exacto de Qt5), para que MO2 lo
+        # muestre en su pestana Comments. Solo se escribe si difiere del valor
+        # actual de meta.ini (evita reescrituras y notificaciones inutiles).
+        if "comment" in payload:
+            mod_dir, err = self._resolve_mod_dir_safe(modname)
+            if err or mod_dir is None or not mod_dir.is_dir():
+                # mod eliminado del disco o nombre invalido: solo quedo en la DB
+                saved["meta_saved"] = False
+            else:
+                new_comment = str(payload["comment"] or "")
+                current = meta_ini_read_comment(mod_dir)
+                if current == new_comment:
+                    saved["meta_saved"] = False
+                else:
+                    try:
+                        meta_ini_set_value(mod_dir, "comments",
+                                           qt_ini_escape_string(new_comment))
+                        saved["meta_saved"] = True
+                        # invalidar el cache de meta.ini del reader
+                        try:
+                            self.reader._invalidate_meta_cache(mod_dir)
+                        except Exception:
+                            pass
+                    except Exception as e:
+                        saved["meta_saved"] = False
+                        saved["meta_error"] = str(e)
+
+        # v6.3.0: el Comentario Personal se escribe en notes= del meta.ini
+        # (la nota de MO2), envuelto en el mismo HTML de QTextEdit que usa
+        # MO2. Solo se escribe si difiere del texto visible actual del
+        # meta.ini (evita reescrituras y notificaciones inutiles). El
+        # override de memory.json tambien se guarda arriba: sirve de valor
+        # heredado si el mod desaparece del disco y para instalaciones viejas.
+        if "comment2" in payload:
+            mod_dir2, err2 = self._resolve_mod_dir_safe(modname)
+            if err2 or mod_dir2 is None or not mod_dir2.is_dir():
+                # mod eliminado del disco o nombre invalido: solo quedo el
+                # override del plugin
+                saved["meta2_saved"] = False
+            else:
+                new_note = str(payload["comment2"] or "")
+                current = meta_ini_read_notes(mod_dir2)
+                if current == new_note:
+                    saved["meta2_saved"] = False
+                else:
+                    try:
+                        meta_ini_set_value(mod_dir2, "notes",
+                                           qt_ini_escape_string(
+                                               qt_text_to_notes_html(new_note)))
+                        saved["meta2_saved"] = True
+                        # invalidar el cache de meta.ini del reader
+                        try:
+                            self.reader._invalidate_meta_cache(mod_dir2)
+                        except Exception:
+                            pass
+                        # v6.3.1: sincronizar TAMBIEN el campo comment2 de la
+                        # DB (y su flag _notes_meta). Sin esto, la lista seguia
+                        # mostrando la nota vieja hasta la proxima sincronizacion
+                        # completa, porque en light_sync el estado sale de la DB
+                        # cuando el mod ya tiene notes= en su meta.ini.
+                        try:
+                            db2 = self.reader._load_database()
+                            if db2 is not None:
+                                for mod in db2.get("mods", []):
+                                    if isinstance(mod, dict) and mod.get("name") == modname:
+                                        mod["comment2"] = new_note
+                                        mod["_notes_meta"] = True
+                                        break
+                                self.reader._save_database(db2)
+                        except Exception:
+                            pass
+                    except Exception as e:
+                        saved["meta2_saved"] = False
+                        saved["meta2_error"] = str(e)
         if db_updated:
             saved["db_updated"] = True
         return (HTTPStatus.OK, {"ok": True, "data": saved})
@@ -6927,14 +9622,21 @@ class Api:
                 mods = db.get("mods", [])
                 active = sum(1 for m in mods if m.get("active") and not m.get("is_separator"))
                 seps = sum(1 for m in mods if m.get("is_separator"))
+                # v6.3.0: colores MO2 de todos los mods (color= del meta.ini)
+                # y el registro de significados del usuario
+                colors = self._collect_mod_colors()
+                color_meanings = self.store.load_color_meanings()
                 backup = {
                     "created_at": ts,
                     "profile": self.profile_dir.name,
                     "type": "modlist",
                     "database": db,
                     "memory": memory,
+                    "colors": colors,
+                    "color_meanings": color_meanings,
                     "mods_count": len(mods) - seps,
-                    "stats": {"total": len(mods), "active": active, "separators": seps},
+                    "stats": {"total": len(mods), "active": active, "separators": seps,
+                              "colors": len(colors), "color_meanings": len(color_meanings)},
                 }
             path.write_text(json.dumps(backup, ensure_ascii=False, indent=2), encoding="utf-8")
             return (HTTPStatus.OK, {"ok": True, "data": {"file": filename, "created_at": ts, "type": btype, "path": str(path)}})
@@ -6967,13 +9669,17 @@ class Api:
             # Parsear opciones del body
             restore_memory = True
             restore_database = True
+            restore_colors = True
             if body:
                 try:
                     opts = json.loads(body.decode("utf-8"))
                     restore_memory = opts.get("restore_memory", True)
                     restore_database = opts.get("restore_database", True)
+                    restore_colors = opts.get("restore_colors", True)
                 except Exception:
                     pass
+            colors_updated = 0
+            meta_touched = 0
             if btype == "nemesis":
                 nemesis = backup.get("nemesis", {})
                 self.store.save_nemesis(nemesis)
@@ -6983,7 +9689,22 @@ class Api:
                     self.reader._save_database(db)
                 if restore_memory and backup.get("memory"):
                     self.store.save_memory(backup["memory"])
-            return (HTTPStatus.OK, {"ok": True, "data": {"restored": filename, "type": btype}})
+                # v6.3.1: restaurar TAMBIEN comments= y notes= en el meta.ini
+                # de cada mod existente (si difieren) para que la restauracion
+                # sobreviva al siguiente "Sincronizar desde MO2". Los mods sin
+                # carpeta en disco se saltan.
+                meta_touched = 0
+                if restore_database:
+                    meta_touched = self._restore_meta_texts(
+                        backup, with_notes=restore_memory)
+                # v6.3.0: restaurar colores MO2 (color= del meta.ini) y el
+                # registro de significados. Puede reescribir cientos de
+                # meta.ini, por eso la UI pide confirmacion antes.
+                if restore_colors and (backup.get("colors") or backup.get("color_meanings")):
+                    colors_updated, _meanings = self._restore_colors_data(backup)
+            return (HTTPStatus.OK, {"ok": True, "data": {
+                "restored": filename, "type": btype, "colors_updated": colors_updated,
+                "meta_touched": meta_touched}})
         except Exception as e:
             return (HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "error": str(e)})
 
@@ -7187,18 +9908,33 @@ class Api:
             return (HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "error": str(e)})
 
     def _restore_from_json(self, body):
-        """Restaura database.json (y opcionalmente memory.json) desde un JSON externo."""
+        """Restaura database.json (y opcionalmente memory.json y los colores
+        MO2 + significados) desde un JSON externo."""
         try:
             payload = json.loads(body.decode("utf-8")) if body else {}
             db = payload.get("database", payload)
             if not db.get("mods"):
                 return (HTTPStatus.BAD_REQUEST, {"ok": False, "error": "JSON invalido: falta mods"})
             restore_memory = payload.get("restore_memory", True)
+            restore_colors = payload.get("restore_colors", True)
             db["updated_at"] = datetime.datetime.now().isoformat(timespec="seconds")
             self.reader._save_database(db)
             if restore_memory and payload.get("memory"):
                 self.store.save_memory(payload["memory"])
-            return (HTTPStatus.OK, {"ok": True, "data": {"mods": len(db["mods"])}})
+            # v6.3.1: escribir tambien comments=/notes= en el meta.ini de
+            # los mods existentes (si difieren) para que la importacion
+            # sobreviva al siguiente "Sincronizar desde MO2"
+            meta_touched = 0
+            if payload.get("restore_meta_texts", True):
+                meta_touched = self._restore_meta_texts(
+                    payload, with_notes=restore_memory)
+            # v6.3.0: colores MO2 + significados en el JSON importado
+            colors_updated = 0
+            if restore_colors and (payload.get("colors") or payload.get("color_meanings")):
+                colors_updated, _meanings = self._restore_colors_data(payload)
+            return (HTTPStatus.OK, {"ok": True, "data": {
+                "mods": len(db["mods"]), "colors_updated": colors_updated,
+                "meta_touched": meta_touched}})
         except Exception as e:
             return (HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "error": str(e)})
 
@@ -7307,6 +10043,9 @@ class ModlistManager(mobase.IPluginTool if mobase else object):
         self._last_heartbeat = None
         self._heartbeat_monitor_thread = None
         self._heartbeat_stop = threading.Event()
+        # v6.2.0: comprobador de actualizaciones contra Nexus (NO modal).
+        # Se inicializa a None aqui; se crea y arranca en init() si procede.
+        self._update_checker = None
 
     # ==================== Settings helpers ====================
     def _get_setting(self, key, default=None):
@@ -7418,6 +10157,15 @@ class ModlistManager(mobase.IPluginTool if mobase else object):
                     except Exception: pass
         else:
             self._debug_log("[INIT] start_on_mo2_startup=False — server will start on-demand when plugin is opened")
+        # v6.2.0: arrancar el comprobador de actualizaciones de Nexus.
+        # Tolerante a fallos: si no hay mobase, no hay organizer o NEXUS_MOD_ID
+        # es 0, no hace nada. Cualquier excepcion se traga (MO2 nunca se rompe).
+        try:
+            if mobase is not None and organizer is not None and NEXUS_MOD_ID:
+                self._update_checker = _UpdateChecker(self, organizer)
+                self._update_checker.start()
+        except Exception:
+            pass
         return True
 
     def _create_auto_backup_if_needed(self):
@@ -7465,14 +10213,31 @@ class ModlistManager(mobase.IPluginTool if mobase else object):
             mods = db.get("mods", [])
             active = sum(1 for m in mods if m.get("active") and not m.get("is_separator"))
             seps = sum(1 for m in mods if m.get("is_separator"))
+            # v6.3.0: colores MO2 de los mods (color= del meta.ini) y el
+            # registro de significados, igual que en los backups manuales
+            colors = {}
+            try:
+                if getattr(self, "_current_api", None) is not None:
+                    colors = self._current_api._collect_mod_colors()
+            except Exception:
+                colors = {}
+            color_meanings = {}
+            try:
+                if getattr(self, "_current_store", None) is not None:
+                    color_meanings = self._current_store.load_color_meanings()
+            except Exception:
+                color_meanings = {}
             backup = {
                 "created_at": ts,
                 "profile": profile_dir.name,
                 "type": "modlist",
                 "database": db,
                 "memory": memory,
+                "colors": colors,
+                "color_meanings": color_meanings,
                 "mods_count": len(mods) - seps,
-                "stats": {"total": len(mods), "active": active, "separators": seps},
+                "stats": {"total": len(mods), "active": active, "separators": seps,
+                          "colors": len(colors), "color_meanings": len(color_meanings)},
                 "label": "Auto-backup",
                 "auto": True,
             }
@@ -7581,7 +10346,7 @@ class ModlistManager(mobase.IPluginTool if mobase else object):
         return self._tr("Web UI to manage the MO2 mod list: priorities, separators, categories, comments, links. Import/Export from loadorderlibrary.com, list editor, Nemesis/Pandora/Custom panel, multi-language, snapshots.")
 
     def version(self):
-        return mobase.VersionInfo(6, 0, 0)
+        return mobase.VersionInfo(7, 0, 0)
 
     def isActive(self):
         return self._organizer is not None
@@ -7738,8 +10503,32 @@ class ModlistManager(mobase.IPluginTool if mobase else object):
         except Exception:
             pass
         try:
-            import locale
-            loc = locale.getdefaultlocale()[0] or ''
+            # v6.2.0: locale.getdefaultlocale() esta DEPRECADO desde Python 3.11
+            # y se eliminara en 3.15; MO2 2.5.x escribe un DeprecationWarning
+            # al log cada vez que se llama (visible en el log de MO2).
+            # Sustituido por:
+            #   - Windows: GetUserDefaultLocaleName (kernel32) via ctypes.
+            #   - Wine/Linux: variables de entorno LC_ALL > LC_MESSAGES > LANG.
+            if os.name == 'nt':
+                import ctypes
+                buf = ctypes.create_unicode_buffer(85)
+                n = ctypes.windll.kernel32.GetUserDefaultLocaleName(buf, 85)
+                loc = buf.value if n else ''
+            else:
+                loc = (os.environ.get('LC_ALL')
+                       or os.environ.get('LC_MESSAGES')
+                       or os.environ.get('LANG')
+                       or '')
+            if loc:
+                lang = loc.split('_')[0].lower().lstrip('c.')
+                if len(lang) == 2 and lang.isalpha():
+                    return lang
+        except Exception:
+            pass
+        # Fallback final (NO deprecado): locale.getlocale().
+        try:
+            import locale as _locale_mod
+            loc = _locale_mod.getlocale()[0] or ''
             if loc:
                 lang = loc.split('_')[0].lower()
                 if len(lang) == 2 and lang.isalpha():
@@ -7862,6 +10651,59 @@ class ModlistManager(mobase.IPluginTool if mobase else object):
         return {
             "Modlist Manager": "Modlist Manager",
             "Open the web mod list manager": "Open the web mod list manager",
+            # v6.3.0: fallback en ingles de las claves nuevas de meta.ini.
+            # _load_translations() parte de este dict, asi que cualquier
+            # idioma cuyo JSON aun no tenga estas claves (p.ej. ru) mostrara
+            # el ingles en lugar de la clave cruda.
+            "modal.mo2_color": "MO2 color",
+            "modal.mo2_color_none": "No color",
+            "modal.mo2_color_hint": "The MO2 comment, the MO2 notes and the color are written directly to the mod's meta.ini. Restart MO2 to see the changes in its list.",
+            "modal.restart_mo2": "Saved to meta.ini — restart MO2 to see the changes.",
+            "modlist.mo2_color": "MO2 color",
+            "modlist.sep_color_hint": "The color is saved to the separator's meta.ini, same as MO2. Restart MO2 to see the change there.",
+            # v6.3.0: columna dedicada del punto de color MO2
+            "modlist.col_mo2color": "🎨",
+            "modlist.col_mo2color_title": "MO2 color",
+            # v6.3.0: tarjeta de colores y significados
+            "modlist.colors_card_title": "Colors and meaning",
+            "modlist.colors_more": "More ({n})",
+            "modlist.colors_less": "Show less",
+            "modlist.color_used_by": "Used by {n} mods",
+            "modlist.color_edit_title": "Edit color and meaning",
+            "modlist.color_current": "Current",
+            "modlist.color_new": "New color",
+            "modlist.color_meaning": "Meaning of the color",
+            "modlist.color_meaning_placeholder": "e.g. Translated by me",
+            "modlist.color_edit_hint": "Changing the color rewrites color= in the meta.ini of every mod using this color (separators keep their own color).",
+            "modlist.color_edit_count_hint": "This color is used by {n} mods. Saving will rewrite their meta.ini.",
+            "modlist.colors_editing_meta": "Editing colors in mods' meta.ini...",
+            "modlist.colors_updated": "Color updated in {n} mods",
+            "modlist.modcolor_title": "MO2 color",
+            "modlist.modcolor_pick": "Pick a color",
+            "modlist.modcolor_presets": "Preset colors",
+            "modlist.modcolor_meaning": "Meaning",
+            "modlist.modcolor_no_meaning": "No meaning set",
+            "modlist.modcolor_table": "Colors in use (click a row to assign it to the mod)",
+            "modlist.modcolor_table_edit": "Edit color and meaning",
+            "modlist.modcolor_clear": "Remove color",
+            "modlist.modcolor_hint": "The color is saved to the mod's meta.ini, same as MO2. Restart MO2 to see the change there.",
+            "backups.what_colors": "MO2 colors of mods and their meanings",
+            "backups.restore_colors": "Also restore the MO2 colors of the mods and their meanings? (their meta.ini files will be rewritten)",
+            "backups.colors_restored": "Colors restored in {n} mods — restart MO2 to see them.",
+            "io.what_colors": "MO2 colors of mods and their meanings",
+            "io.restore_colors": "Also restore the MO2 colors and their meanings from this file?",
+            # v6.3.1: retoques (tooltip con nombre del color, restauracion de
+            # comentarios/notas en meta.ini, overlay al restaurar)
+            "modlist.color_no_name": "Not defined",
+            "backups.restoring_meta": "Restoring backup (editing mods' meta.ini)...",
+            "backups.meta_texts_restored": "Comment and notes restored to the meta.ini of {n} mods — restart MO2 to see them.",
+            # v6.3.2: aplicar orden en modlist.txt + columnas redimensionables
+            "modlist.reordered": "List reordered — refresh MO2 (F5) to see it there",
+            "modlist.priority_updated": "Priority updated — refresh MO2 (F5)",
+            "modlist.modlist_txt_error": "Could not update MO2's modlist.txt ({error}) — MO2 won't reflect the change after refreshing",
+            # v7.0.0: filtro por extension en la pestana Duplicados
+            "dup.ext_filter": "All extensions",
+            "dup.ext_none": "(no extension)",
         }
 
     # ==================== Server ====================
@@ -8308,6 +11150,282 @@ class ModlistManager(mobase.IPluginTool if mobase else object):
         self._server_thread = t
         self._debug_log(f"[SERVER] Server started OK on port {chosen_port}")
         self._debug_log(f"[SERVER] URL: http://127.0.0.1:{chosen_port}/")
+
+
+# ==================== ACTUALIZACIONES DESDE NEXUS (reutilizable) ====================
+#
+# Comprueba en la pagina de Nexus del plugin si hay una version mas nueva y,
+# si la hay, muestra un aviso NO modal con tres botones:
+#   - "Get it on Nexus"   -> abre la pestana Files del mod en el navegador.
+#   - "Skip this version" -> no vuelve a avisar de ESA version concreta.
+#   - "Later"             -> cierra y no hace nada.
+#
+# Usa el NexusBridge de MO2 (organizer.createNexusBridge()), o sea la sesion
+# de Nexus con la que el usuario ya esta logueado en MO2: no hace falta
+# ninguna clave de API propia.
+#
+# TODO ESTA ESCRITO EN MODO DEFENSIVO: cualquier fallo (sin login de Nexus,
+# sin red, PyQt distinto...) solo deja rastro en el debug log. MO2 nunca se
+# interrumpe por esto.
+
+NEXUS_GAME = "SkyrimSE"                    # juego de la pagina de Nexus
+NEXUS_DOMAIN = "skyrimspecialedition"      # dominio de la pagina del mod
+NEXUS_MOD_ID = 187686                      # ID de ESTE mod (numero final de la URL de Nexus; 0 = desactivado)
+NEXUS_URL = f"https://www.nexusmods.com/{NEXUS_DOMAIN}/mods/{NEXUS_MOD_ID}"
+NEXUS_FILES_URL = NEXUS_URL + "?tab=files"
+UPDATE_START_DELAY_MS = 5000               # espera tras cargar el plugin
+
+# Qt tolerante: MO2 2.5.x usa PyQt6; MO2 2.4 usaba PyQt5. Si no hay Qt
+# (pruebas fuera de MO2), el comprobador queda desactivado sin errores.
+try:
+    from PyQt6.QtCore import QTimer, QUrl
+    from PyQt6.QtGui import QDesktopServices
+    from PyQt6.QtWidgets import QApplication, QMessageBox
+    _UPD_QT = True
+    _UPD_ICON_INFO = QMessageBox.Icon.Information
+    _UPD_ROLE_ACCEPT = QMessageBox.ButtonRole.AcceptRole
+    _UPD_ROLE_SKIP = QMessageBox.ButtonRole.DestructiveRole
+    _UPD_ROLE_LATER = QMessageBox.ButtonRole.RejectRole
+except ImportError:
+    try:
+        from PyQt5.QtCore import QTimer, QUrl
+        from PyQt5.QtGui import QDesktopServices
+        from PyQt5.QtWidgets import QApplication, QMessageBox
+        _UPD_QT = True
+        _UPD_ICON_INFO = QMessageBox.Information
+        _UPD_ROLE_ACCEPT = QMessageBox.AcceptRole
+        _UPD_ROLE_SKIP = QMessageBox.DestructiveRole
+        _UPD_ROLE_LATER = QMessageBox.RejectRole
+    except ImportError:
+        QTimer = QUrl = QDesktopServices = QApplication = QMessageBox = None
+        _UPD_QT = False
+        _UPD_ICON_INFO = _UPD_ROLE_ACCEPT = _UPD_ROLE_SKIP = _UPD_ROLE_LATER = None
+
+
+class _UpdateChecker:
+    """Comprueba en Nexus si hay una version mas nueva del plugin.
+
+    Requisitos sobre el plugin anfitrion (todos tolerantes a fallos):
+      - plugin.version()               -> mobase.VersionInfo instalada
+      - plugin.name()                  -> para guardar el setting del skip
+      - plugin._tr(texto)              -> traducciones (opcional)
+      - plugin._debug_log(msg)         -> log (opcional)
+      - plugin._config / _save_config  -> si existen, el skip se guarda alli;
+        si no, se usa organizer.setPluginSetting (settings de MO2).
+    """
+
+    def __init__(self, plugin, organizer):
+        self._plugin = plugin
+        self._organizer = organizer
+        self._bridge = None
+        self._box = None          # referencia al cuadro abierto (evita GC)
+        self._started = False
+
+    def _dbg(self, msg):
+        try:
+            self._plugin._debug_log(msg)
+        except Exception:
+            pass
+
+    # ---------- persistencia del "Skip this version" ----------
+
+    def _get_skip_version(self):
+        try:
+            cfg = getattr(self._plugin, "_config", None)
+            if isinstance(cfg, dict) and "update_skip" in cfg:
+                return str(cfg.get("update_skip") or "")
+        except Exception:
+            pass
+        try:
+            return str(self._organizer.pluginSetting(
+                self._plugin.name(), "update_skip") or "")
+        except Exception:
+            return ""
+
+    def _set_skip_version(self, version):
+        try:
+            cfg = getattr(self._plugin, "_config", None)
+            if isinstance(cfg, dict):
+                cfg["update_skip"] = version
+                save = getattr(self._plugin, "_save_config", None)
+                if callable(save):
+                    save()
+                    return
+        except Exception:
+            pass
+        try:
+            self._organizer.setPluginSetting(
+                self._plugin.name(), "update_skip", version)
+        except Exception:
+            pass
+
+    # ---------- ciclo de vida ----------
+
+    def start(self):
+        """Programa la comprobacion automatica (una sola vez por sesion)."""
+        if self._started:
+            return
+        self._started = True
+        if not _UPD_QT or self._organizer is None or not NEXUS_MOD_ID:
+            return
+        try:
+            QTimer.singleShot(UPDATE_START_DELAY_MS, self._request)
+        except Exception as e:
+            self._dbg(f"[UPDATE] No se pudo programar la comprobacion: {e}")
+
+    def _ensure_bridge(self):
+        """Crea (una sola vez) el puente hacia la API de Nexus de MO2."""
+        if self._bridge is not None:
+            return True
+        try:
+            self._bridge = self._organizer.createNexusBridge()
+            self._bridge.descriptionAvailable.connect(self._on_description)
+            self._bridge.requestFailed.connect(self._on_failed)
+            return True
+        except Exception as e:
+            self._dbg(f"[UPDATE] NexusBridge no disponible: {e}")
+            self._bridge = None
+            return False
+
+    def _request(self):
+        try:
+            if NEXUS_MOD_ID and self._ensure_bridge():
+                self._bridge.requestDescription(NEXUS_GAME, NEXUS_MOD_ID, None)
+                self._dbg(f"[UPDATE] Consultando {NEXUS_DOMAIN}/mods/{NEXUS_MOD_ID} ...")
+        except Exception as e:
+            self._dbg(f"[UPDATE] Error al consultar Nexus: {e}")
+
+    # ---------- respuestas de Nexus ----------
+
+    def _on_failed(self, *args):
+        try:
+            self._dbg("[UPDATE] Peticion fallida (sin login de Nexus o sin red?): "
+                      + ", ".join(str(a) for a in args[-2:] if str(a)))
+        except Exception:
+            pass
+
+    def _on_description(self, *args):
+        try:
+            # Senal: (gameName, modID, userData, resultDict, [error, msg])
+            if len(args) < 4:
+                return
+            try:
+                if int(args[1]) != NEXUS_MOD_ID:
+                    return
+            except Exception:
+                return
+            data = args[3] if isinstance(args[3], dict) else {}
+            remote = str(data.get("version") or "").strip()
+            if not remote:
+                self._dbg("[UPDATE] Nexus no devolvio version; se ignora")
+                return
+            if not self._is_newer(remote):
+                self._dbg(f"[UPDATE] Al dia (instalada {self._installed()}, "
+                          f"Nexus {remote})")
+                return
+            if self._get_skip_version() == remote:
+                self._dbg(f"[UPDATE] Version {remote} disponible, "
+                          f"omitida por el usuario")
+                return
+            self._dbg(f"[UPDATE] Version {remote} disponible "
+                      f"(instalada {self._installed()})")
+            self._notify(remote)
+        except Exception as e:
+            self._dbg(f"[UPDATE] Error procesando la respuesta: {e}")
+
+    # ---------- versiones ----------
+
+    def _installed(self):
+        try:
+            v = self._plugin.version()
+            try:
+                return v.displayString()
+            except Exception:
+                try:
+                    return v.displayString(4)
+                except Exception:
+                    return str(v)
+        except Exception:
+            return "?"
+
+    @staticmethod
+    def _version_parts(value):
+        import re as _re
+        nums = _re.findall(r"\d+", str(value))[:3]
+        nums += ["0"] * (3 - len(nums))
+        return tuple(int(n) for n in nums)
+
+    def _is_newer(self, remote):
+        # Preferir el comparador de versiones de mobase; si la firma de
+        # VersionInfo no aceptara una cadena, respaldo numerico propio.
+        try:
+            latest = mobase.VersionInfo(remote)
+            if latest.isValid():
+                return self._plugin.version() < latest
+        except Exception:
+            pass
+        try:
+            return self._version_parts(remote) > self._version_parts(self._installed())
+        except Exception:
+            return False
+
+    # ---------- dialogo ----------
+
+    def _notify(self, remote):
+        if not _UPD_QT:
+            return
+        try:
+            def _tr(text):
+                try:
+                    return self._plugin._tr(text)
+                except Exception:
+                    return text
+
+            def _fmt(template, **kw):
+                try:
+                    return template.format(**kw)
+                except Exception:
+                    return template
+
+            try:
+                plugin_name = self._plugin.name()
+            except Exception:
+                plugin_name = "Plugin"
+
+            parent = None
+            try:
+                parent = QApplication.activeModalWidget() or QApplication.activeWindow()
+            except Exception:
+                parent = None
+            box = QMessageBox(parent) if parent is not None else QMessageBox()
+            box.setIcon(_UPD_ICON_INFO)
+            box.setWindowTitle(_fmt(_tr("{plugin} update"), plugin=plugin_name))
+            box.setText(_fmt(_tr("{plugin} {version} is available."),
+                             plugin=plugin_name, version=remote))
+            box.setInformativeText(_fmt(_tr("You have {version}."),
+                                        version=self._installed()))
+            main_btn = box.addButton(_tr("Get it on Nexus"), _UPD_ROLE_ACCEPT)
+            skip_btn = box.addButton(_tr("Skip this version"), _UPD_ROLE_SKIP)
+            box.addButton(_tr("Later"), _UPD_ROLE_LATER)
+            box.setDefaultButton(main_btn)
+            box.setModal(False)
+
+            def _done(_result):
+                self._box = None
+                try:
+                    clicked = box.clickedButton()
+                    if clicked is main_btn:
+                        QDesktopServices.openUrl(QUrl(NEXUS_FILES_URL))
+                    elif clicked is skip_btn:
+                        self._set_skip_version(remote)
+                except Exception:
+                    pass
+
+            box.finished.connect(_done)
+            self._box = box
+            box.show()
+        except Exception as e:
+            self._dbg(f"[UPDATE] No se pudo mostrar el aviso: {e}")
 
 
 def createPlugin():

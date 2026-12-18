@@ -24,7 +24,7 @@ Caracteristicas:
   - Respaldo/restauracion de datos de traduccion
 
 Autor: Krou705
-Version: 3.2.0
+Version: 3.2.2
 """
 
 import json
@@ -1277,7 +1277,7 @@ window.TraductionTab={
       const entries=d.data.entries||{};
       const win=window.open("","_blank","width=800,height=600");
       if(!win){showToast(I18n.t("versions.popup_blocked"),"error");return;}
-      let html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Backup: ${escapeHtml(filename)}</title><style>body{font-family:monospace;background:#1a1a2e;color:#e0e0e0;padding:20px;}table{border-collapse:collapse;width:100%;font-size:13px;}th,td{border:1px solid #333;padding:6px 10px;text-align:left;}th{background:#16213e;}h2{color:#D9822B;}.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-weight:700;font-size:11px;color:white;}</style></head><body>`;
+      let html=`<!DOCTYPE html><html lang="${document.documentElement.lang||'en'}" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><title>Backup: ${escapeHtml(filename)}</title><style>body{font-family:monospace;background:#1a1a2e;color:#e0e0e0;padding:20px;}table{border-collapse:collapse;width:100%;font-size:13px;}th,td{border:1px solid #333;padding:6px 10px;text-align:left;}th{background:#16213e;}h2{color:#D9822B;}.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-weight:700;font-size:11px;color:white;}</style></head><body>`;
       html+=`<h2>Backup: ${escapeHtml(filename)}</h2>`;
       html+=`<p>${I18n.t("trad.backup_entries")}: ${Object.keys(entries).length} | ${I18n.t("trad.backup_date")}: ${escapeHtml(d.data.created_at||"")}</p>`;
       html+=`<table><tr><th>${I18n.t("modlist.col_name")}</th><th>${I18n.t("trad.col_trad")}</th><th>${I18n.t("trad.col_translates")}</th><th>${I18n.t("trad.col_comment")}</th></tr>`;
@@ -1338,3 +1338,70 @@ window.Extensions={
 };
 console.log("[EXT-TRAD] Extension registrada, Extensions="+!!window.Extensions);
 '''
+
+
+# ==================== Punto de entrada para MO2 ====================
+#
+# Este archivo es un MODULO de Python, no un plugin independiente de MO2.
+# Lo importa el plugin principal (ModlistManager._load_extension) via
+# importlib.util.spec_from_file_location("modlist_manager_traduction", ...).
+#
+# Pero como vive en <MO2>/plugins/, MO2 escanea el archivo en cada arranque
+# y le exige a TODO .py de esa carpeta exponer createPlugin() devolviendo
+# una interfaz de plugin valida:
+#   - Sin createPlugin() MO2 loguea "missing a createPlugin(s) function".
+#   - Devolviendo None (intento en v3.2.1) MO2 loguea
+#     "no plugin interface implemented": None NO es una interfaz valida.
+#     (Verificado en el codigo fuente del Python runner de MO2:
+#     pythonrunner.cpp pasa lo devuelto por createPlugin() a
+#     mobase.private.extract_plugins(); un mobase.IPlugin basico SI
+#     cuenta como interfaz valida, un None no.)
+#
+# La solucion: devolver un plugin vacio que hereda de mobase.IPlugin.
+# MO2 lo carga limpiamente (sin errores en el log) y lo muestra en
+# Settings > Plugins como "Modlist Manager - Traducciones". No tiene
+# ajustes ni funcion alguna: la pestana Traducciones sigue funcionando
+# igual, porque el plugin principal importa este archivo directamente.
+try:
+    import mobase
+except ImportError:
+    mobase = None
+
+
+class _TraductionDataStub(mobase.IPlugin if mobase else object):
+    """Plugin vacio de MO2: solo existe para que MO2 cargue este archivo
+    de datos sin loguear "no plugin interface implemented" en el arranque."""
+
+    def __init__(self):
+        if mobase is not None:
+            mobase.IPlugin.__init__(self)
+
+    def init(self, organizer):
+        return True
+
+    def name(self):
+        return "Modlist Manager - Traducciones"
+
+    def localizedName(self):
+        return "Modlist Manager - Traducciones"
+
+    def author(self):
+        return "Krou705"
+
+    def description(self):
+        return ("Data module of the Modlist Manager translations extension "
+                "(adds the Traducciones tab). It is loaded directly by the "
+                "main Modlist Manager plugin; this entry only exists so MO2 "
+                "loads the file without logging an error.")
+
+    def version(self):
+        return mobase.VersionInfo(3, 2, 2)
+
+    def settings(self):
+        return []
+
+
+def createPlugin():
+    if mobase is None:
+        return None
+    return _TraductionDataStub()
